@@ -1,0 +1,21 @@
+# ninja log v6
+47	2798	8139317009087417	_deps/googletest-build/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.obj	7274276f09fddcbd
+97	2889	8139317009598164	CMakeFiles/hello_test.dir/main.cpp.obj	ce2addd22e8dce9a
+1884	6715	8139318517572265	ik-test[1]_tests.cmake	80f1d38633a887a4
+106	3311	8139317009673815	_deps/googletest-build/googlemock/CMakeFiles/gmock_main.dir/src/gmock_main.cc.obj	156bbaf54e51457b
+15360	20311	8139317211602226	hello_test.exe	c33940670c7eeb39
+39	4911	8139317009015514	_deps/googletest-build/googlemock/CMakeFiles/gmock.dir/src/gmock-all.cc.obj	ceed513a191136be
+30	10723	8139317008924466	_deps/googletest-build/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.obj	1bd0b574ddb34a35
+10726	15228	8139317115883304	lib/libgtest.a	56c5e4f483fbb984
+15242	15360	8139317161045220	lib/libgtest_main.a	40c345b66ad28ce2
+15229	15836	8139317160911997	lib/libgmock.a	5bd87ff455f97410
+15836	15986	8139317166984595	lib/libgmock_main.a	7a09283e47886572
+15360	20311	8139317211602226	hello_test[1]_tests.cmake	c33940670c7eeb39
+15360	20311	8139317211602226	D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build/hello_test[1]_tests.cmake	c33940670c7eeb39
+38	1884	8139318450927499	CMakeFiles/ik-test.dir/main.cpp.obj	f32806d9e8b93840
+1884	6715	8139318517572265	ik-test.exe	80f1d38633a887a4
+1884	6715	8139318517572265	D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build/ik-test[1]_tests.cmake	80f1d38633a887a4
+26	2859	8139422586874083	CMakeFiles/ik-test.dir/main.cpp.obj	f32806d9e8b93840
+2860	8955	8139422676053776	ik-test.exe	80f1d38633a887a4
+2860	8955	8139422676053776	ik-test[1]_tests.cmake	80f1d38633a887a4
+2860	8955	8139422676053776	D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build/ik-test[1]_tests.cmake	80f1d38633a887a4

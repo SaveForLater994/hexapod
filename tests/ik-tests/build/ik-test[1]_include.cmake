@@ -1,0 +1,5 @@
+if(EXISTS "D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build/ik-test[1]_tests.cmake")
+  include("D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build/ik-test[1]_tests.cmake")
+else()
+  add_test(ik-test_NOT_BUILT ik-test_NOT_BUILT)
+endif()

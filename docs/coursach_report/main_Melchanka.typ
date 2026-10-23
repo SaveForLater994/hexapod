@@ -13,10 +13,11 @@
 // Введение
 #include "020_introduction.typ"
 
-// Разделы Мельченко Д. А.
+
 #include "030_architectura_vichislitelnoi_systemi.typ"
 #include "040_platforma_programmnogo_obespechenia.typ"
-#include "050_teoriticheskoye_obosnovaniye.typ"
+// До этого пункта все шикарно, полностью готово к процентовке
+#include "050_teoriticheskoye_obosnovaniye.typ"//это я не хочу сделать
 
 
 #include "051_proektirovanie_melchanka.typ"
