@@ -1,0 +1,39 @@
+Start testing: Oct 17 15:07 Беларусь (зима)
+----------------------------------------------------------
+1/1 Testing: HelloTest.BasicAssertions
+1/1 Test: HelloTest.BasicAssertions
+Command: "D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build/ik-test.exe" "--gtest_filter=HelloTest.BasicAssertions" "--gtest_also_run_disabled_tests"
+Directory: D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build
+"HelloTest.BasicAssertions" start time: Oct 17 15:07 Беларусь (зима)
+Output:
+----------------------------------------------------------
+Running main() from D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = HelloTest.BasicAssertions
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from HelloTest
+[ RUN      ] HelloTest.BasicAssertions
+D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/main.cpp:8: Failure
+Expected equality of these values:
+  7 * 7
+    Which is: 49
+  42
+[  FAILED  ] HelloTest.BasicAssertions (0 ms)
+[----------] 1 test from HelloTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] HelloTest.BasicAssertions
+
+ 1 FAILED TEST
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Failed.
+"HelloTest.BasicAssertions" end time: Oct 17 15:07 Беларусь (зима)
+"HelloTest.BasicAssertions" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Oct 17 15:07 Беларусь (зима)
