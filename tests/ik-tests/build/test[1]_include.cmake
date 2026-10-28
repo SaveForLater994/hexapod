@@ -1,5 +1,0 @@
-if(EXISTS "D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build/test[1]_tests.cmake")
-  include("D:/SomeEducation/Pet-Projects/hexapod/tests/ik-tests/build/test[1]_tests.cmake")
-else()
-  add_test(test_NOT_BUILT test_NOT_BUILT)
-endif()
