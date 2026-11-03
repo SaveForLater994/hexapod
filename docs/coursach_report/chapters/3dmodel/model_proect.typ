@@ -61,16 +61,23 @@ PLA Обладает высокой жесткостью, но низкой уд
     [Плотность (г/см³)], [1.25], [1.04], [1.30], [1.23],
     [Предел прочности на разрыв (МПа)], [65], [43], [100], [49],
     [Предел прочности при изгибе (МПа)], [97], [66], [170], [70],
-    [Ударная вязкость по Изоду (кДж/м²)], [4], [19], [7], [7.6],
-    [Пригодность к переработке], [Да], [Да], [Да], [Да],
-    [Биоразлагаемость], [Да], [Нет], [Нет], [Нет],
-    [Токсичность выделений], [Очень низкая], [Средняя], [Низкая], [Очень низкая],
+    [Предел прочности по Изоду (МПа)], [4], [19], [7], [7,6],
+    
   ),
 ) <polymer_comparison_table>
 
-В результате, для робота подходить PETG и PEEK, но так как PEEK является дорогим и сложным в обработке материалом, то для изготовления деталей робота был выбран PETG пластик.
+Что укаказать - пла показывает себя лучше на пределе прочности на разрыв и на изгиб, но уступает по ударной вязкости, что для робота является критичным. 
+ABS обладает высокой прочностью по изоду, но уступает в предыдущих 2 параметрах, а так же является довольно токсичным 
 
-PETG пластик, так как он обладает высокой устойчивостью к усталостным нагрузкам и трещинообразованию, превосходя PLA и ABS при циклическом движении и повторяющихся механических напряжениях. 
+PEEK демонстрирует высочайшую механическую прочность и сопротивление ползучести, но является дорогим и сложным в обработке материалом, что не поддойдет для стандартного 3д принтера. 
+
+PETG выделяется высокой устойчивостью к усталостным нагрузкам и трещинообразованию, превосходя PLA и ABS при циклическом движении и повторяющихся механических напряжениях.
+
+PETG пластик собирает в себе все лучшее: высокую прочность, устойчивость к усталостным нагрузкам и трещинообразованию, а также относительную безопасность.
+
+PETG material outperforms ABS and PLA for some applications due to its strength and stability under many loading conditions involving fatigue and fracture [104]. Dolzyk et al. [105] investigated the mechanical properties of 3D printed PETG parts by conducting coupon tests with four raster angles: longitudinal (0°), transversal (90°), diagonal (45°), and crisscross (45°/−45°). Figure 16a,b show the effects of raster angle on PETG mechanical properties. The two specimens’ highest and lowest UTS were 45.7 MPa and 41.6 MPa, which correspond to longitudinal and diagonal raster orientations. Furthermore, the two specimens’ highest and lowest Young’s modulus are 1.62 GPa and 1.48 GPa, which correspond to longitudinal and crisscross raster orientations, respectively.
+
+
 
 === Выбор ПО для проектирования робота
 

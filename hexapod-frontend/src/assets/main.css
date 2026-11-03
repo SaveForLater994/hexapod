@@ -1,0 +1,40 @@
+@import './base.css';
+
+:root {
+  --bg-html: #080A0C;
+  --bg-panel: #11151A;
+  --border-panel: #222A33;
+  --text-primary: #9099A3;
+  --text-highlight: #FFFFFF;
+  --accent-cyan: #00D2FF;
+  --accent-green: #00E676;
+  --accent-amber: #FFB300;
+  --accent-red: #FF3D00;
+  --accent-orange: #FF5722;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: var(--bg-html);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+#app {
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+}
+
