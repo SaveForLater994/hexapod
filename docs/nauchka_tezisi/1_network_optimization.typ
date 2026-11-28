@@ -1,5 +1,5 @@
-#import "0_style.typ"
-#show: style.template
+// #import "0_style.typ": thesis-template
+// #show: thesis-template.with(title-header: "Оптимизация протоколов передачи данных и межъядерного взаимодействия в робототехнических комплексах на базе ESP32 (WebSockets + Protobuf)")
 
 #set text(font: "Liberation Sans", size: 12pt, lang: "ru")
 #set par(justify: true, leading: 0.8em, first-line-indent: 1.25cm)

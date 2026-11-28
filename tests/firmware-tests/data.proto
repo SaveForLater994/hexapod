@@ -1,0 +1,43 @@
+syntax = "proto3";
+package robot.data;
+
+message Vector{
+    float X = 1;
+    float Y = 2;
+    float Z = 3;
+}
+message LegData {
+    float coxa_angle = 1;
+    // float coxa_voltage = 2;
+    float femur_angle = 2;
+    // float femur_voltage = 4;
+    float tibia_angle = 3;
+    // float tibia_voltage = 6;
+}
+
+//Joystick message is used to send joystick data from the client to the server. It contains a Vector message that represents the joystick's position in 3D space.
+message Joystick {
+    Vector position = 1;
+    float yaw = 2;
+}
+
+message Telemetry {
+    float pitch = 1;
+    float roll = 2;
+    
+    float battery_voltage = 3; 
+    float battery_current = 4; 
+    float battery_percentage = 5;
+    float range_floor = 6;
+
+    bool is_powered = 7;
+    uint32 current_mode = 8;
+    
+
+    LegData left_front = 9;
+    LegData left_middle = 10;
+    LegData left_back = 11;
+    LegData right_front = 12;
+    LegData right_middle = 13;
+    LegData right_back = 14;
+}

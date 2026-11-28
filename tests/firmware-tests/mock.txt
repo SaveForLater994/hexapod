@@ -1,0 +1,99 @@
+@startuml
+left to right direction
+skinparam componentStyle rectangle
+skinparam monochrome true
+skinparam linetype polyline
+skinparam nodesep 80
+skinparam ranksep 110
+skinparam Padding 6
+
+actor "Оператор" as Client
+
+component "Пользовательский интерфейс" as Server
+component "Кинематика" as Walk
+component "Опрос датчиков" as I2C
+component "Глобальный обработчик ошибок" as GEH
+
+package "Hardware" {
+    node "PCA9685" as PWM
+    node "INA3221" as Power
+    node "Дальномеры" as Lasers
+    node "Светодиоды" as LEDs
+}
+
+' 1. Вход оператора
+Client <--> Server
+
+' 2. Прямой конвейер (выстраивает блоки слева направо в линию)
+Server --> Walk : Пакет команд
+Walk --> I2C : Координаты
+I2C --> GEH : Ошибки шины
+
+' 3. Проброс ошибок вперед через уровни
+Server ---> GEH : Ошибки сети
+Walk --> GEH : Ошибки кинематики
+
+' 4. Обратные связи (разная длина стрелок разводит текст по высоте)
+I2C ---> Server : Сбор телеметрии
+GEH ----> Server : Отправка alert в UI
+
+' 5. Аппаратный уровень (справа от контроллеров)
+I2C --> PWM : I2C Write
+I2C <-- Power : I2C Read
+I2C <-- Lasers : I2C/GPIO Read
+GEH --> LEDs : Индикация
+
+@enduml
+
+///Статические очереди
+
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "data.pb.h" // Сгенерированный хедер Nanopb
+
+// Ваша структура для углов (от WALK к I2C)
+typedef struct {
+    float coxa[6];
+    float femur[6];
+    float tibia[6];
+} HexapodAngles_t;
+
+// Ваша структура алертов (от GEH к Server)
+typedef struct {
+    uint8_t error_code;
+    uint8_t source_module;
+    // или используйте сгенерированную структуру из proto
+} AlertMsg_t;
+
+// 1. Выделяем статические буферы под данные очередей в секции .bss (RAM)
+static uint8_t joystick_q_storage[1 * sizeof(robot_data_Joystick)];
+static uint8_t telemetry_q_storage[1 * sizeof(robot_data_Telemetry)];
+static uint8_t angles_q_storage[1 * sizeof(HexapodAngles_t)];
+static uint8_t error_q_storage[10 * sizeof(ErrorData)];
+static uint8_t alert_q_storage[10 * sizeof(AlertMsg_t)];
+
+// 2. Выделяем структуры состояния самих очередей
+static StaticQueue_t joystick_q_struct;
+static StaticQueue_t telemetry_q_struct;
+static StaticQueue_t angles_q_struct;
+static StaticQueue_t error_q_struct;
+static StaticQueue_t alert_q_struct;
+
+// Глобальные хендлы
+QueueHandle_t joystick_data_queue;
+QueueHandle_t telemetry_data_queue;
+QueueHandle_t leg_angles_queue;
+QueueHandle_t error_queue;
+QueueHandle_t alert_queue;
+
+void init_queues(void) {
+    // Потоковые очереди (длина 1, пишем через xQueueOverwrite)
+    joystick_data_queue = xQueueCreateStatic(1, sizeof(robot_data_Joystick), joystick_q_storage, &joystick_q_struct);
+    telemetry_data_queue = xQueueCreateStatic(1, sizeof(robot_data_Telemetry), telemetry_q_storage, &telemetry_q_struct);
+    leg_angles_queue = xQueueCreateStatic(1, sizeof(HexapodAngles_t), angles_q_storage, &angles_q_struct);
+
+    // Событийные очереди (длина 10, пишем через xQueueSend)
+    error_queue = xQueueCreateStatic(10, sizeof(ErrorData), error_q_storage, &error_q_struct);
+    alert_queue = xQueueCreateStatic(10, sizeof(AlertMsg_t), alert_q_storage, &alert_q_struct);
+}

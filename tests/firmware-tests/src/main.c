@@ -1,76 +1,75 @@
-#include <string.h>
+#include <stdio.h>
 #include <freertos/FreeRTOS.h>
+#include <freertos/queue.h>
 #include <freertos/task.h>
-#include <esp_system.h>
-#include <esp_wifi.h>
-#include <esp_event.h>
-#include <esp_log.h>
-#include <nvs_flash.h>
-#include <esp_http_server.h>
-
+#include<server.h>
+#include <driver/i2c.h>
+#include "esp_log.h"
 // Указатели на встроенный HTML-файл
-extern const uint8_t index_html_start[] asm("_binary_index_html_start");
-extern const uint8_t index_html_end[]   asm("_binary_index_html_end");
+#define QUEUE_SIZE = 5
 
-// Обработчик выдачи HTML-страницы
-static esp_err_t root_get_handler(httpd_req_t *req) {
-    httpd_resp_set_type(req, "text/html");
-    size_t size = (index_html_end - index_html_start);
-    httpd_resp_send(req, (const char *)index_html_start, size);
-    return ESP_OK;
-}
+typedef struct {
+    char data[22];
+} ErrorData;
 
-// Настройка своей Wi-Fi точки доступа
-static void wifi_init_softap(void) {
-    esp_netif_init();
-    esp_event_loop_create_default();
-    esp_netif_create_default_wifi_ap();
 
-    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-    esp_wifi_init(&cfg);
+#define I2C_MASTER_SDA_IO           21    // Пин SDA
+#define I2C_MASTER_SCL_IO           22    // Пин SCL
+#define I2C_MASTER_NUM              0     // Номер аппаратного I2C порта
+#define I2C_MASTER_FREQ_HZ          100000 // Частота шины (100 кГц для теста)
 
-    wifi_config_t wifi_config = {
-        .ap = {
-            .ssid = "Hexapod_Test",
-            .ssid_len = strlen("Hexapod_Test"),
-            .password = "12345678",
-            .max_connection = 1,
-            .authmode = WIFI_AUTH_WPA2_PSK
-        },
+#define MPU6050_ADDR                0x68  // I2C адрес датчика
+#define MPU6050_WHO_AM_I_REG        0x75  // Регистр идентификации
+
+static const char *TAG = "MPU_PING";
+
+void app_main(void)
+{
+    //Joystick data queue
+    QueueHandle_t joystick_data_queue = xQueueCreate(1, sizeof(char[22]));
+    QueueHandle_t telemetry_data_queue = xQueueCreate(10, sizeof(char[135]));
+    QueueHandle_t leg_angles_queue = xQueueCreate(10, sizeof(char[16]));
+    QueueHandle_t error_queue = xQueueCreate(10, sizeof(ErrorData));
+    QueueHandle_t alert_queue = xQueueCreate(10, sizeof(char[22]));
+
+    // start_server(error_queue, nullptr);
+
+     i2c_config_t conf = {
+        .mode = I2C_MODE_MASTER,
+        .sda_io_num = I2C_MASTER_SDA_IO,
+        .scl_io_num = I2C_MASTER_SCL_IO,
+        .sda_pullup_en = GPIO_PULLUP_ENABLE,
+        .scl_pullup_en = GPIO_PULLUP_ENABLE,
+        .master.clk_speed = I2C_MASTER_FREQ_HZ,
     };
+    i2c_param_config(I2C_MASTER_NUM, &conf);
+    i2c_driver_install(I2C_MASTER_NUM, conf.mode, 0, 0, 0);
 
-    // WIFI_MODE_APSTA - режим точки доступа + клиент, нужно если воркер кинематики будет на сервере, а не на ESP32. Если воркер будет на ESP32, то можно использовать WIFI_MODE_AP
-    esp_wifi_set_mode(WIFI_MODE_AP);
-    esp_wifi_set_config(WIFI_IF_AP, &wifi_config);
-    esp_wifi_start();
+    ESP_LOGI(TAG, "Шина I2C запущена. Пингуем MPU6050...");
+    while (1) {
+    // 2. Запрос к регистру WHO_AM_I
+    uint8_t reg_addr = MPU6050_WHO_AM_I_REG;
+    uint8_t data = 0;
+    
+    esp_err_t ret = i2c_master_write_read_device(
+        I2C_MASTER_NUM, 
+        MPU6050_ADDR, 
+        &reg_addr, 1, 
+        &data, 1, 
+        1000 / portTICK_PERIOD_MS
+    );
+
+    // 3. Анализ ответа
+    if (ret == ESP_OK) {
+        ESP_LOGI(TAG, "Ответ получен! WHO_AM_I = 0x%02X", data);
+        if (data == 0x68) {
+            ESP_LOGI(TAG, "Успех! Датчик полностью исправен, контакт в отверстиях надежный.");
+        } else {
+            ESP_LOGW(TAG, "Датчик на связи, но вернул ID 0x%02X (ожидалось 0x68).", data);
+        }
+    } else {
+        ESP_LOGE(TAG, "Датчик молчит. Код: %s. Проверьте перекос платы датчика на штырьках.", esp_err_to_name(ret));
+    }
+    vTaskDelay(1000 / portTICK_PERIOD_MS);
 }
-
-void app_main(void) {
-    // 1. Инициализация памяти NVS (нужна для работы Wi-Fi)
-    esp_err_t ret = nvs_flash_init();
-    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-      ESP_ERROR_CHECK(nvs_flash_erase());
-      ret = nvs_flash_init();
-    }
-    ESP_ERROR_CHECK(ret);
-
-    // 2. Поднимаем Wi-Fi
-    wifi_init_softap();
-    printf("Wi-Fi Access Point 'Hexapod_Test' started!\n");
-
-    // 3. Настраиваем и запускаем веб-сервер
-    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-    httpd_handle_t server = NULL;
-
-    // Запускаем веб-сервер - контракты с эндпоинтами сервера
-    if (httpd_start(&server, &config) == ESP_OK) {
-        httpd_uri_t uri_root = {
-            .uri       = "/",
-            .method    = HTTP_GET,
-            .handler   = root_get_handler,
-            .user_ctx  = NULL
-        };
-        httpd_register_uri_handler(server, &uri_root);
-        printf("Web server started successfully!\n");
-    }
 }

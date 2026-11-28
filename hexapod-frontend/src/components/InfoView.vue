@@ -16,7 +16,10 @@ defineEmits<{
         <div class="info-body mono">
           <div class="info-row">
             <span>Контроллер:</span>
-            <span class="text-highlight">ESP32-S3 @ 240MHz</span>
+            <span class="text-highlight">ESP32 @ 240MHz</span>
+            <span>RAM </span>
+            <span>FLASH</span>
+            
           </div>
           <div class="info-row">
             <span>Uptime сессии:</span>
@@ -78,7 +81,9 @@ defineEmits<{
             <span class="text-amber">6.6-7.1V (Warn)</span> | 
             <span class="text-red">&lt; 6.6V (Critical)</span>
           </div>
-
+          <div>
+            <p>МАНУАЛ ПОЛЬЗОВАТЕЛЯ ГЕЙМПАДА</p>
+          </div>
           <div class="reboot-container" style="margin-top: 20px;">
             <button class="amber-btn" @click="$emit('reboot')">
               ПЕРЕЗАГРУЗИТЬ КОНТРОЛЛЕР (REBOOT MCU)

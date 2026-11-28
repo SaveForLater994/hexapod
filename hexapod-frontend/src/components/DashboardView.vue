@@ -33,7 +33,7 @@ onMounted(() => {
     canvasContainer.value.appendChild(renderer.domElement)
 
     // Create wireframe cyber cube
-    const geometry = new THREE.BoxGeometry(2.2, 1.2, 2.6)
+    const geometry = new THREE.BoxGeometry(2, 1.2, 2.6)
     const material = new THREE.MeshBasicMaterial({
       color: 0x00D2FF,
       wireframe: true,
@@ -43,7 +43,7 @@ onMounted(() => {
     cube = new THREE.Mesh(geometry, material)
     scene.add(cube)
 
-    const innerGeo = new THREE.BoxGeometry(2.1, 1.1, 2.5)
+    const innerGeo = new THREE.BoxGeometry(2.3, 1.1, 2.5)
     const innerMat = new THREE.MeshBasicMaterial({
       color: 0x11151A,
       transparent: true,
@@ -61,6 +61,7 @@ onMounted(() => {
       if (cube && innerCube) {
         cube.rotation.x += 0.005
         cube.rotation.y += 0.008
+           cube.rotation.z += 0.001
         innerCube.rotation.x = cube.rotation.x
         innerCube.rotation.y = cube.rotation.y
       }
@@ -83,14 +84,13 @@ onUnmounted(() => {
 <template>
   <section class="screen-view dashboard-view">
     <!-- Left Power Card -->
-    <div class="panel power-card">
+    <article class="panel power-card">
       <div class="panel-header">
-        <span class="title">SPIDER-HEX v1.2</span>
+        <span class="title">SPIDER-HEX</span>
         <span class="status-badge" :class="powerOn ? 'bg-green' : 'bg-red'">{{ powerOn ? 'ACTIVE' : 'STANDBY' }}</span>
       </div>
-      
+      <!-- кнопка питания -->
       <div class="power-center">
-        <!-- Master Power Button -->
         <div 
           class="power-btn-wrapper"
           @mousedown="$emit('power-start')"
@@ -108,26 +108,10 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
-        <p class="hold-hint">Удержание 0.8с (ВКЛ/ВЫКЛ)</p>
-
-        <!-- Circular Battery Gauge -->
-        <div class="battery-gauge">
-          <svg class="circular-chart" viewBox="0 0 36 36">
-            <path class="circle-bg"
-              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-            />
-            <path class="circle"
-              :stroke-dasharray="`${batteryPercent}, 100`"
-              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-            />
-          </svg>
-          <div class="gauge-content">
-            <span class="mono gauge-val">{{ batteryPercent }}%</span>
-            <span class="gauge-lbl">BATTERY</span>
-          </div>
         </div>
-      </div>
-    </div>
+
+
+      </article>
 
     <!-- Central Three.js 3D Model Card -->
     <div class="panel model-card">
@@ -223,6 +207,10 @@ onUnmounted(() => {
 .power-btn-wrapper {
   cursor: pointer;
   padding: 10px;
+}
+
+.power-btn-wrapper:active .power-ring {
+  transform: scale(0.95);
 }
 
 .power-ring {
