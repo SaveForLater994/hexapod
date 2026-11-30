@@ -13,7 +13,4 @@
 #include "chapters/3dmodel/model_proect.typ"
 #include "chapters/firmware/firmware_proect.typ"
 
-//Это в финалке удалится
-#include "chapters/walking/walking_proect.typ"
-
 #include "chapters/web_ui/web_ui_proect.typ"

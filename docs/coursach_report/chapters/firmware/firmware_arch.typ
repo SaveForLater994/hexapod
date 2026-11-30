@@ -20,7 +20,7 @@
 
 #figure(
   caption: [Схема модулей встроенного программного обеспечения],
-  image("media/modules_scheme.png", width: 55%),
+  image("media/modules_scheme.png", width: 75%),
 ) <fig_modules_scheme>
 
 === Структура программы
@@ -35,7 +35,7 @@
 
 #figure(
   caption: [Структура программы в среде PlatformIO],
-  image("media/platformio_structure.png", width: 40%),
+  image("media/platformio_structure.png", width: 65%),
 ) <fig_platformio_code_structure>
 
 === Калибровка и тестирование

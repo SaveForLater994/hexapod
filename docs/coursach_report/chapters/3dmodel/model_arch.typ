@@ -17,12 +17,12 @@
 
 #figure(
   caption: [Собранная конечность робота],
-  image("media/leg_real.png", width: 45%),
+  image("media/leg_real.png", width: 65%),
 ) <fig_leg_real>
 
 #figure(
   caption: [Собранный корпус робота],
-  image("media/body_real.png", width: 50%),
+  image("media/body_real.png", width: 65%),
 ) <fig_body_real>
 
 Основные компоненты модели робота:
@@ -37,7 +37,7 @@
 
 #figure(
   caption: [Схема 3D-модели робота],
-  image("media/robot_3d_scheme.png", width: 45%),
+  image("media/robot_3d_scheme.png", width: 75%),
 ) <fig_robot_3d_scheme>
 
 

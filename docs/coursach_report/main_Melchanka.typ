@@ -18,8 +18,6 @@
 #include "040_platforma_programmnogo_obespechenia.typ"
 #include "050_teoriticheskoye_obosnovaniye.typ"
 
-//До 4-5 пунктов все готово
-
 
 #include "051_proektirovanie_melchanka.typ"
 #include "061_architectura_melchanka.typ"
@@ -28,8 +26,10 @@
 // Заключение
 #include "070_conclusion.typ"
 
-// Список источников
-#bibliography("bibliography.bib")
+#pagebreak()
 
 
-#bibliography(("bibliography.bib", "bibliography_walking.bib"))
+
+#bibliography(("bibliography.bib", "bibliography_web_ui.bib"))
+
+#include "080_additions.typ"
