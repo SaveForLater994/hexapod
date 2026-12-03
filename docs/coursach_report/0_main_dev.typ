@@ -22,9 +22,9 @@
 
 
 #include "051_proektirovanie_melchanka.typ"
-#include "chapters/ik/ik_proect.typ"
+#include "chapters/walking/walking_proect.typ"
 #include "061_architectura_melchanka.typ"
-#include "chapters/ik/ik_arch.typ"
+#include "chapters/walking/walking_arch.typ"
 
 #pagebreak()
 // Заключение

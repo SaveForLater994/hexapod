@@ -1,0 +1,37 @@
+@startuml
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 45
+
+component "App.vue" as App
+
+component "JoystickControl.vue" as JoyUI
+component "DigitalTwin.vue" as TwinUI
+component "TelemetryPanel.vue" as TelUI
+component "TerminalLog.vue" as LogUI
+
+component "GamepadService.js" as GamepadSvc
+component "nipplejs / Gamepad API" as InputLib
+component "Three.js" as ThreeLib
+
+
+component "WebSocket + protobufjs" as Transport
+
+App *-- JoyUI
+App *-- TwinUI
+App *-- TelUI
+App *-- LogUI
+
+JoyUI *-- GamepadSvc
+GamepadSvc *-- InputLib
+TwinUI *-- ThreeLib
+
+GamepadSvc -down-> Transport : векторы
+Transport -up-> TwinUI : углы, крен
+Transport -up-> TelUI : датчики
+Transport -up-> LogUI : логи, ошибки
+
+@enduml
