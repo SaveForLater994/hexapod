@@ -1,161 +1,137 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import TopBar from './components/TopBar.vue'
-import Navigation from './components/Navigation.vue'
-import DashboardView from './components/DashboardView.vue'
-import TelemetryView from './components/TelemetryView.vue'
-import ControlView from './components/ControlView.vue'
-import ConsoleView from './components/ConsoleView.vue'
-import ProfileView from './components/ProfileView.vue'
-import InfoView from './components/InfoView.vue'
+import Navigation, { type TabId } from './components/Navigation.vue'
+import GamepadPage, { type GaitMode, type PoseMode } from './pages/GamepadPage.vue'
+import TelemetryConsolePage, { type LogItem } from './pages/TelemetryConsolePage.vue'
+import ManualPage from './pages/ManualPage.vue'
+import type { LegStatus } from './components/LegStatusDrawer.vue'
 
-// Navigation state
-const activeTab = ref<'dashboard' | 'telemetry' | 'control' | 'console' | 'profile' | 'info'>('dashboard')
+const activeTab = ref<TabId>('gamepad')
 
-// Top bar telemetry data
+// Top bar telemetry
 const ping = ref(12)
 const batteryVoltage = ref(7.8)
 const batteryPercent = ref(85)
-const currentLoad = ref(1.4)
 const roll = ref(2)
 const pitch = ref(-1)
 
-// Dashboard Power state
+// Power hold state
 const powerOn = ref(true)
 const isHoldingPower = ref(false)
 const holdProgress = ref(0)
-let holdTimer: any = null
+let holdTimer: ReturnType<typeof setInterval> | null = null
 
 const togglePowerStart = () => {
   isHoldingPower.value = true
   holdProgress.value = 0
-  const interval = 50 // ms
-  const totalTime = 800 // 0.8s
+  const interval = 50
+  const totalTime = 800
   const step = (interval / totalTime) * 100
-  
+
   holdTimer = setInterval(() => {
     holdProgress.value += step
     if (holdProgress.value >= 100) {
-      clearInterval(holdTimer)
+      if (holdTimer) clearInterval(holdTimer)
+      holdTimer = null
       powerOn.value = !powerOn.value
       isHoldingPower.value = false
       holdProgress.value = 0
-      addLog(`[INFO] Master Power toggled to: ${powerOn.value ? 'ON' : 'OFF'}`, 'INFO')
+      addLog(`Power -> ${powerOn.value ? 'ON' : 'OFF'}`, 'INFO')
     }
   }, interval)
 }
 
 const togglePowerEnd = () => {
   if (isHoldingPower.value) {
-    clearInterval(holdTimer)
+    if (holdTimer) clearInterval(holdTimer)
+    holdTimer = null
     isHoldingPower.value = false
     holdProgress.value = 0
   }
 }
 
-// Control state
-const activeGait = ref<'TRIPOD' | 'WAVE' | 'RIPPLE'>('TRIPOD')
-const currentPose = ref<'STAND' | 'SIT'>('STAND')
+// Gamepad control state
+const activeGait = ref<GaitMode>('TRIPOD')
+const currentPose = ref<PoseMode>('STAND')
 const eStopTriggered = ref(false)
 
 const triggerEStop = () => {
   eStopTriggered.value = true
-  addLog('[ALERT] E-STOP TRIGGERED! All PWM outputs cut off immediately.', 'ALERT')
+  addLog('E-STOP: PWM outputs cut off', 'ALERT')
   setTimeout(() => {
     eStopTriggered.value = false
   }, 3000)
 }
 
-// Console logs
-interface LogItem {
-  id: number
-  time: string
-  level: 'INFO' | 'WARN' | 'ALERT' | 'ERROR'
-  text: string
-}
-
-const logs = ref<LogItem[]>([
-  { id: 1, time: '12:40:01', level: 'INFO', text: 'System boot sequence initiated. Flash bundle OK (312 KB).' },
-  { id: 2, time: '12:40:02', level: 'INFO', text: 'MPU6050 gyro initialized successfully. Roll/Pitch calibrated.' },
-  { id: 3, time: '12:40:03', level: 'INFO', text: 'PCA9685 18-DOF PWM servo drivers active (100Hz).' },
-  { id: 4, time: '12:41:15', level: 'WARN', text: 'Low ping detected on WiFi AP (75ms).' },
-  { id: 5, time: '12:42:00', level: 'ALERT', text: 'Servo ML (Middle-Left Femur): Temperature reached 48°C.' },
-  { id: 6, time: '12:43:10', level: 'INFO', text: 'Gait profile switched to [TRIPOD].' }
+// 6 legs status
+const legs = ref<LegStatus[]>([
+  { id: 'FL', label: 'Передняя левая', working: true, temp: 38 },
+  { id: 'ML', label: 'Средняя левая', working: false, temp: 58 },
+  { id: 'RL', label: 'Задняя левая', working: true, temp: 40 },
+  { id: 'FR', label: 'Передняя правая', working: true, temp: 39 },
+  { id: 'MR', label: 'Средняя правая', working: true, temp: 41 },
+  { id: 'RR', label: 'Задняя правая', working: true, temp: 37 }
 ])
 
-const addLog = (text: string, level: 'INFO' | 'WARN' | 'ALERT' | 'ERROR' = 'INFO') => {
+// Console logs
+const logs = ref<LogItem[]>([
+  { id: 1, time: '12:40:01', level: 'INFO', text: 'System boot OK' },
+  { id: 2, time: '12:40:02', level: 'INFO', text: 'MPU6050 calibrated' },
+  { id: 3, time: '12:40:03', level: 'INFO', text: 'PCA9685 18-DOF PWM active (100Hz)' },
+  { id: 4, time: '12:41:15', level: 'WARN', text: 'WiFi ping spike: 75ms' },
+  { id: 5, time: '12:42:00', level: 'ALERT', text: 'Leg ML fault: servo overheat (58°C)' },
+  { id: 6, time: '12:43:10', level: 'INFO', text: 'Gait -> TRIPOD' }
+])
+
+const addLog = (text: string, level: LogItem['level'] = 'INFO') => {
   const now = new Date()
-  const time = now.toTimeString().split(' ')[0]
-  logs.value.push({ id: Date.now(), time, level, text })
+  const time = now.toTimeString().split(' ')[0] ?? '00:00:00'
+  logs.value.push({ id: Date.now() + Math.random(), time, level, text })
   if (logs.value.length > 500) logs.value.shift()
 }
 
 const clearLogs = () => {
   logs.value = []
-  addLog('Console buffer cleared by administrator.', 'INFO')
 }
-
-// Alerts list for dashboard
-const alerts = ref([
-  { id: 1, type: 'ALERT', text: 'Серво ML: Перегрев (48°C)' },
-  { id: 2, type: 'WARNING', text: 'Низкий пинг (75ms)' },
-  { id: 3, type: 'INFO', text: 'Сессия активна. ID: GCS-0419' }
-])
 </script>
 
 <template>
   <div class="gcs-container">
-    <!-- TOP BAR -->
-    <TopBar 
+    <TopBar
       :ping="ping"
       :battery-voltage="batteryVoltage"
       :battery-percent="batteryPercent"
-      :current-load="currentLoad"
       :roll="roll"
       :pitch="pitch"
     />
 
-    <!-- MAIN BODY AREA -->
     <div class="main-body">
-      <!-- LEFT NAVIGATION SIDEBAR -->
       <Navigation v-model:active-tab="activeTab" />
 
-      <!-- CENTRAL DIAGNOSTIC / ACTION AREA -->
       <main class="content-area">
-        <DashboardView 
-          v-if="activeTab === 'dashboard'"
+        <GamepadPage
+          v-if="activeTab === 'gamepad'"
+          v-model:active-gait="activeGait"
+          v-model:current-pose="currentPose"
           :power-on="powerOn"
           :is-holding-power="isHoldingPower"
           :hold-progress="holdProgress"
-          :battery-percent="batteryPercent"
-          :alerts="alerts"
+          :e-stop-triggered="eStopTriggered"
           @power-start="togglePowerStart"
           @power-end="togglePowerEnd"
-        />
-
-        <TelemetryView v-if="activeTab === 'telemetry'" />
-
-        <ControlView 
-          v-if="activeTab === 'control'"
-          v-model:active-gait="activeGait"
-          v-model:current-pose="currentPose"
-          :e-stop-triggered="eStopTriggered"
           @estop="triggerEStop"
           @log="addLog"
         />
 
-        <ConsoleView 
-          v-if="activeTab === 'console'"
+        <TelemetryConsolePage
+          v-else-if="activeTab === 'telemetry'"
           :logs="logs"
+          :legs="legs"
           @clear="clearLogs"
         />
 
-        <ProfileView v-if="activeTab === 'profile'" />
-
-        <InfoView 
-          v-if="activeTab === 'info'"
-          @reboot="addLog('[WARN] MCU Reboot command issued by administrator.', 'WARN')"
-        />
+        <ManualPage v-else-if="activeTab === 'manual'" />
       </main>
     </div>
   </div>
@@ -169,7 +145,6 @@ const alerts = ref([
   height: 100vh;
   background-color: var(--bg-html);
   color: var(--text-primary);
-  font-family: 'Inter', system-ui, sans-serif;
   user-select: none;
   overflow: hidden;
 }
@@ -177,12 +152,15 @@ const alerts = ref([
 .main-body {
   display: flex;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
 .content-area {
   flex: 1;
-  background-image: 
+  min-width: 0;
+  min-height: 0;
+  background-image:
     linear-gradient(rgba(34, 42, 51, 0.15) 1px, transparent 1px),
     linear-gradient(90deg, rgba(34, 42, 51, 0.15) 1px, transparent 1px);
   background-size: 30px 30px;

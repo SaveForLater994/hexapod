@@ -1,33 +1,40 @@
-@import './base.css';
-
-:root {
-  --bg-html: #080A0C;
-  --bg-panel: #11151A;
-  --border-panel: #222A33;
-  --text-primary: #9099A3;
-  --text-highlight: #FFFFFF;
-  --accent-cyan: #00D2FF;
-  --accent-green: #00E676;
-  --accent-amber: #FFB300;
-  --accent-red: #FF3D00;
-  --accent-orange: #FF5722;
-}
-
-body, html {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+:root {
+  --bg-html: #080a0c;
+  --bg-panel: #11151a;
+  --bg-elevated: #171d24;
+  --border-panel: #222a33;
+  --text-primary: #9099a3;
+  --text-highlight: #ffffff;
+  --accent-cyan: #00d2ff;
+  --accent-green: #00e676;
+  --accent-amber: #ffb300;
+  --accent-red: #ff3d00;
+  --accent-orange: #ff5722;
+}
+
+html,
+body {
   width: 100vw;
   height: 100vh;
   background-color: var(--bg-html);
   color: var(--text-primary);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 #app {
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
   width: 100vw;
   height: 100vh;
   display: flex;
@@ -38,3 +45,39 @@ body, html {
   font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
 }
 
+.text-green {
+  color: var(--accent-green);
+}
+
+.text-amber {
+  color: var(--accent-amber);
+}
+
+.text-red {
+  color: var(--accent-red);
+}
+
+.text-cyan {
+  color: var(--accent-cyan);
+}
+
+.text-highlight {
+  color: var(--text-highlight);
+}
+
+.text-primary {
+  color: var(--text-primary);
+}
+
+@keyframes pulse-opacity {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.animate-pulse {
+  animation: pulse-opacity 1.2s ease-in-out infinite;
+}

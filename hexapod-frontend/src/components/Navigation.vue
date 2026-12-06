@@ -1,85 +1,108 @@
 <script setup lang="ts">
+export type TabId = 'gamepad' | 'telemetry' | 'manual'
+
 defineProps<{
-  activeTab: string
+  activeTab: TabId
 }>()
 
 defineEmits<{
-  (e: 'update:activeTab', tab: any): void
+  (e: 'update:activeTab', tab: TabId): void
 }>()
-
-const navItems = [
-  { id: 'dashboard', label: 'DASHBOARD', icon: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' },
-  { id: 'telemetry', label: 'TELEMETRY', icon: 'M18 20V10M12 20V4M6 20v-6' },
-  { id: 'control', label: 'CONTROL', icon: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z' },
-  { id: 'console', label: 'CONSOLE', icon: 'M4 17l6-6-6-6M12 19h8' },
-  { id: 'profile', label: 'PROFILE', icon: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' },
-  { id: 'info', label: 'INFO', icon: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 14v-4m0-4h.01' }
-]
 </script>
 
 <template>
-  <nav class="nav-sidebar">
-    <button 
-      v-for="tab in navItems" 
-      :key="tab.id"
-      @click="$emit('update:activeTab', tab.id)"
+  <aside class="nav-sidebar">
+    <!-- Gamepad / Control -->
+    <button
+      type="button"
       class="nav-btn"
-      :class="{ active: activeTab === tab.id }"
+      :class="{ active: activeTab === 'gamepad' }"
+      aria-label="Gamepad"
+      title="Управление"
+      @click="$emit('update:activeTab', 'gamepad')"
     >
-      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path :d="tab.icon"></path>
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="6" width="20" height="12" rx="4" />
+        <line x1="6" y1="12" x2="10" y2="12" />
+        <line x1="8" y1="10" x2="8" y2="14" />
+        <circle cx="15.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
+        <circle cx="17.5" cy="13.5" r="1" fill="currentColor" stroke="none" />
       </svg>
-      <span class="nav-label">{{ tab.label }}</span>
     </button>
-  </nav>
+
+    <!-- Console + Telemetry -->
+    <button
+      type="button"
+      class="nav-btn"
+      :class="{ active: activeTab === 'telemetry' }"
+      aria-label="Telemetry & Console"
+      title="Консоль и телеметрия"
+      @click="$emit('update:activeTab', 'telemetry')"
+    >
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="4 17 10 11 4 5" />
+        <line x1="12" y1="19" x2="20" y2="19" />
+      </svg>
+    </button>
+
+    <!-- Manual -->
+    <button
+      type="button"
+      class="nav-btn"
+      :class="{ active: activeTab === 'manual' }"
+      aria-label="Manual"
+      title="Мануал"
+      @click="$emit('update:activeTab', 'manual')"
+    >
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+    </button>
+  </aside>
 </template>
 
 <style scoped>
 .nav-sidebar {
-  width: 140px;
+  width: 64px;
   background-color: var(--bg-panel);
   border-right: 1px solid var(--border-panel);
   display: flex;
   flex-direction: column;
+  align-items: center;
   flex-shrink: 0;
-  padding: 8px 0;
-  gap: 4px;
+  padding: 12px 0;
+  gap: 8px;
 }
 
 .nav-btn {
+  width: 100%;
+  height: 52px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12px 0;
   background: transparent;
   border: none;
+  border-left: 3px solid transparent;
   color: var(--text-primary);
   cursor: pointer;
-  transition: all 0.2s;
-  gap: 6px;
-  border-left: 3px solid transparent;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .nav-btn:hover {
-  background-color: rgba(0, 210, 255, 0.05);
+  background-color: rgba(0, 210, 255, 0.06);
   color: var(--text-highlight);
 }
 
 .nav-btn.active {
-  background-color: rgba(0, 210, 255, 0.1);
+  background-color: rgba(0, 210, 255, 0.12);
   color: var(--accent-cyan);
   border-left-color: var(--accent-cyan);
 }
 
 .nav-icon {
-  width: 20px;
-  height: 20px;
-}
-
-.nav-label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
 }
 </style>
