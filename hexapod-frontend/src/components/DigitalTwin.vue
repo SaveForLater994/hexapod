@@ -12,7 +12,7 @@ let scene: THREE.Scene | null = null
 let camera: THREE.PerspectiveCamera | null = null
 let cube: THREE.Mesh | null = null
 let innerCube: THREE.Mesh | null = null
-let animationFrameId: number | null = null
+// const animationFrameId: number | null = null
 let resizeObserver: ResizeObserver | null = null
 
 const updateSize = () => {
@@ -66,24 +66,24 @@ onMounted(() => {
   })
   resizeObserver.observe(canvasContainer.value)
 
-  const animate = () => {
-    animationFrameId = requestAnimationFrame(animate)
-    if (cube && innerCube) {
-      cube.rotation.x += 0.005
-      cube.rotation.y += 0.008
-      cube.rotation.z += 0.001
-      innerCube.rotation.x = cube.rotation.x
-      innerCube.rotation.y = cube.rotation.y
-    }
-    if (renderer && scene && camera) {
-      renderer.render(scene, camera)
-    }
-  }
-  animate()
+  // const animate = () => {
+  //   animationFrameId = requestAnimationFrame(animate)
+  //   if (cube && innerCube) {
+  //     cube.rotation.x += 0.005
+  //     cube.rotation.y += 0.008
+  //     cube.rotation.z += 0.001
+  //     innerCube.rotation.x = cube.rotation.x
+  //     innerCube.rotation.y = cube.rotation.y
+  //   }
+  //   if (renderer && scene && camera) {
+  //     renderer.render(scene, camera)
+  //   }
+  // }
+  // animate()
 })
 
 onUnmounted(() => {
-  if (animationFrameId) cancelAnimationFrame(animationFrameId)
+  // if (animationFrameId) cancelAnimationFrame(animationFrameId)
   if (resizeObserver) resizeObserver.disconnect()
   if (renderer) {
     renderer.dispose()

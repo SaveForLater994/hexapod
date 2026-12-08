@@ -12,10 +12,6 @@ defineProps<{
   logs: LogItem[]
   legs: LegStatus[]
 }>()
-
-defineEmits<{
-  (e: 'clear'): void
-}>()
 </script>
 
 <template>
@@ -35,13 +31,6 @@ defineEmits<{
           >[{{ log.level }}]</span>
           <span class="log-msg">{{ log.text }}</span>
         </div>
-      </div>
-
-      <div class="console-bottom-bar">
-        <button type="button" class="clear-btn" @click="$emit('clear')">
-          Очистить
-        </button>
-        <span class="mono buffer-count">{{ logs.length }} / 500</span>
       </div>
     </div>
 
@@ -75,8 +64,8 @@ defineEmits<{
   flex: 1;
   padding: 16px;
   overflow-y: auto;
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.65;
   background: rgba(0, 0, 0, 0.42);
   display: flex;
   flex-direction: column;
@@ -101,35 +90,5 @@ defineEmits<{
 .log-msg {
   color: var(--text-highlight);
   word-break: break-word;
-}
-
-.console-bottom-bar {
-  padding: 10px 16px;
-  border-top: 1px solid var(--border-panel);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--bg-panel);
-}
-
-.clear-btn {
-  background: var(--accent-orange);
-  border: none;
-  color: var(--text-highlight);
-  font-weight: 700;
-  padding: 7px 14px;
-  font-size: 12px;
-  cursor: pointer;
-  border-radius: 4px;
-  transition: filter 0.15s ease;
-}
-
-.clear-btn:hover {
-  filter: brightness(1.15);
-}
-
-.buffer-count {
-  font-size: 12px;
-  color: var(--text-primary);
 }
 </style>

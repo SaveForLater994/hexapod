@@ -29,9 +29,6 @@ JoyUI *-- GamepadSvc
 GamepadSvc *-- InputLib
 TwinUI *-- ThreeLib
 
-GamepadSvc -down-> Transport : векторы
-Transport -up-> TwinUI : углы, крен
-Transport -up-> TelUI : датчики
-Transport -up-> LogUI : логи, ошибки
+
 
 @enduml

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import Joystick from '../components/Joystick.vue'
 import DigitalTwin from '../components/DigitalTwin.vue'
+import RightStick, { type PoseMode } from '../components/RightStick.vue'
 
 export type GaitMode = 'TRIPOD' | 'WAVE' | 'RIPPLE'
-export type PoseMode = 'STAND' | 'SIT'
+export type { PoseMode }
 
 defineProps<{
   powerOn: boolean
@@ -22,12 +23,6 @@ const emit = defineEmits<{
   (e: 'estop'): void
   (e: 'log', text: string, level?: 'INFO' | 'WARN' | 'ALERT' | 'ERROR'): void
 }>()
-
-const gaits: Array<{ id: GaitMode; roman: string; title: string }> = [
-  { id: 'TRIPOD', roman: 'I', title: 'Tripod' },
-  { id: 'WAVE', roman: 'II', title: 'Wave' },
-  { id: 'RIPPLE', roman: 'III', title: 'Ripple' }
-]
 
 const selectGait = (gait: GaitMode) => {
   emit('update:activeGait', gait)
@@ -72,107 +67,100 @@ const selectPose = (pose: PoseMode) => {
         </button>
       </div>
 
-      <!-- Main Gamepad Chassis -->
+      <!-- Main Gamepad Chassis (2 rows x 3 cols: left & right sticks share bottom row) -->
       <div class="gamepad-chassis">
-        <!-- Left Grip: Joystick -->
-        <div class="grip-zone left-grip">
-          <Joystick />
+        <!-- Row 1, Col 2: Digital Twin Display -->
+        <div class="display-bezel">
+          <DigitalTwin :power-on="powerOn" />
         </div>
 
-        <!-- Center: Digital Twin Screen + Bottom Power Button -->
-        <div class="center-zone">
-          <div class="display-bezel">
-            <DigitalTwin :power-on="powerOn" />
-          </div>
-
-          <div class="power-dock">
+        <!-- Row 1, Col 3: Diamond Face Buttons (Top I, Right II, Bottom III, Left STOP) -->
+        <div class="diamond-zone">
+          <div class="diamond-pad">
             <button
               type="button"
-              class="power-btn-wrapper"
-              :title="powerOn ? 'Питание ВКЛ (удерживайте)' : 'Питание ВЫКЛ (удерживайте)'"
-              @mousedown="$emit('power-start')"
-              @mouseup="$emit('power-end')"
-              @mouseleave="$emit('power-end')"
-              @touchstart.prevent="$emit('power-start')"
-              @touchend.prevent="$emit('power-end')"
+              class="face-btn pos-top"
+              :class="{ active: activeGait === 'TRIPOD' }"
+              title="Tripod (I)"
+              @click="selectGait('TRIPOD')"
             >
-              <div
-                class="power-ring"
-                :class="{ 'power-on': powerOn, holding: isHoldingPower }"
-                :style="isHoldingPower ? { '--progress': holdProgress + '%' } : {}"
-              >
-                <div class="power-disc" :class="{ 'disc-on': powerOn }">
-                  <svg
-                    class="power-icon"
-                    :class="{ 'icon-on': powerOn }"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                  >
-                    <path stroke-linecap="round" d="M18.36 6.64a9 9 0 1 1-12.73 0" />
-                    <line stroke-linecap="round" x1="12" y1="2" x2="12" y2="12" />
-                  </svg>
-                </div>
-              </div>
+              I
             </button>
-          </div>
-        </div>
-
-        <!-- Right Grip: Roman Gait Modes + Pose / E-STOP -->
-        <div class="grip-zone right-grip">
-          <!-- Walking Modes (Roman numerals) above right controls -->
-          <div class="gait-cluster">
-            <button
-              v-for="gait in gaits"
-              :key="gait.id"
-              type="button"
-              class="gait-btn"
-              :class="{ active: activeGait === gait.id }"
-              :title="gait.title"
-              @click="selectGait(gait.id)"
-            >
-              {{ gait.roman }}
-            </button>
-          </div>
-
-          <!-- Right Action Pad (Pose + E-STOP) -->
-          <div class="right-pad">
-            <div class="pose-row">
-              <button
-                type="button"
-                class="pad-btn"
-                :class="{ active: currentPose === 'STAND' }"
-                title="Встать"
-                @click="selectPose('STAND')"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="18 15 12 9 6 15" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                class="pad-btn"
-                :class="{ active: currentPose === 'SIT' }"
-                title="Сесть"
-                @click="selectPose('SIT')"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-            </div>
 
             <button
               type="button"
-              class="estop-btn mono"
+              class="face-btn face-stop pos-left mono"
               :class="{ 'estop-active': eStopTriggered }"
               title="Аварийная остановка"
               @click="$emit('estop')"
             >
               STOP
             </button>
+
+            <button
+              type="button"
+              class="face-btn pos-right"
+              :class="{ active: activeGait === 'WAVE' }"
+              title="Wave (II)"
+              @click="selectGait('WAVE')"
+            >
+              II
+            </button>
+
+            <button
+              type="button"
+              class="face-btn pos-bottom"
+              :class="{ active: activeGait === 'RIPPLE' }"
+              title="Ripple (III)"
+              @click="selectGait('RIPPLE')"
+            >
+              III
+            </button>
           </div>
+        </div>
+
+        <!-- Row 2, Col 1: Left Joystick (aligned horizontally with Right Stick) -->
+        <div class="left-stick-slot">
+          <Joystick />
+        </div>
+
+        <!-- Row 2, Col 2: Bottom-Center Power Button -->
+        <div class="power-dock">
+          <button
+            type="button"
+            class="power-btn-wrapper"
+            :title="powerOn ? 'Питание ВКЛ (удерживайте)' : 'Питание ВЫКЛ (удерживайте)'"
+            @mousedown="$emit('power-start')"
+            @mouseup="$emit('power-end')"
+            @mouseleave="$emit('power-end')"
+            @touchstart.prevent="$emit('power-start')"
+            @touchend.prevent="$emit('power-end')"
+          >
+            <div
+              class="power-ring"
+              :class="{ 'power-on': powerOn, holding: isHoldingPower }"
+              :style="isHoldingPower ? { '--progress': holdProgress + '%' } : {}"
+            >
+              <div class="power-disc" :class="{ 'disc-on': powerOn }">
+                <svg
+                  class="power-icon"
+                  :class="{ 'icon-on': powerOn }"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                >
+                  <path stroke-linecap="round" d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                  <line stroke-linecap="round" x1="12" y1="2" x2="12" y2="12" />
+                </svg>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Row 2, Col 3: Right Stick (aligned horizontally with Left Joystick) -->
+        <div class="right-stick-slot">
+          <RightStick :current-pose="currentPose" @select="selectPose" />
         </div>
       </div>
     </div>
@@ -181,19 +169,27 @@ const selectPose = (pose: PoseMode) => {
 
 <style scoped>
 .gamepad-page {
+  --face-btn: 66px;
+  --power-ring: 96px;
+  --power-disc: 76px;
+  --power-icon: 34px;
+  --grip-col: 300px;
+  --trigger-w: 210px;
+  --trigger-h: 52px;
+
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 16px 24px;
 }
 
 .gamepad-wrapper {
   width: 100%;
-  max-width: 1060px;
+  max-width: 1640px;
   height: 100%;
-  max-height: 600px;
+  max-height: 860px;
   display: flex;
   flex-direction: column;
 }
@@ -202,14 +198,14 @@ const selectPose = (pose: PoseMode) => {
 .triggers-row {
   display: flex;
   justify-content: space-between;
-  padding: 0 56px;
+  padding: 0 72px;
   margin-bottom: -2px;
   z-index: 2;
 }
 
 .trigger-btn {
-  width: 156px;
-  height: 44px;
+  width: var(--trigger-w);
+  height: var(--trigger-h);
   background: linear-gradient(180deg, #1d2530 0%, #12171e 100%);
   border: 1px solid var(--border-panel);
   border-bottom: none;
@@ -223,11 +219,11 @@ const selectPose = (pose: PoseMode) => {
 }
 
 .trigger-lt {
-  border-radius: 18px 8px 0 0;
+  border-radius: 22px 10px 0 0;
 }
 
 .trigger-rt {
-  border-radius: 8px 18px 0 0;
+  border-radius: 10px 22px 0 0;
 }
 
 .trigger-btn:hover {
@@ -242,71 +238,170 @@ const selectPose = (pose: PoseMode) => {
 }
 
 .trigger-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
 .trigger-label {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 1.5px;
 }
 
-/* Main Gamepad Body */
+/* Main Gamepad Body: 2 rows x 3 cols so left & right sticks are always on the exact same level */
 .gamepad-chassis {
   flex: 1;
+  min-height: 0;
   background: linear-gradient(180deg, #141a21 0%, #0d1116 100%);
   border: 1px solid var(--border-panel);
-  border-radius: 44px 44px 64px 64px;
+  border-radius: 54px 54px 76px 76px;
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
   display: grid;
-  grid-template-columns: 260px 1fr 260px;
-  gap: 20px;
-  padding: 28px 32px 24px;
+  grid-template-columns: var(--grip-col) 1fr var(--grip-col);
+  grid-template-rows: 1fr auto;
+  column-gap: 24px;
+  row-gap: 18px;
+  padding: 28px 40px 24px;
   position: relative;
   overflow: hidden;
 }
 
-.grip-zone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.left-grip {
-  justify-content: center;
-}
-
-/* Center Column: Digital Twin Display + Power Button */
-.center-zone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
+/* Row 1, Col 2: Digital Twin Display */
+.display-bezel {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
-}
-
-.display-bezel {
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  padding: 8px;
+  padding: 10px;
   background: #090c10;
   border: 1px solid var(--border-panel);
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
 }
 
-.power-dock {
+/* Row 1, Col 3: Diamond Face Buttons */
+.diamond-zone {
+  grid-column: 3;
+  grid-row: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-bottom: 4px;
+}
+
+.diamond-pad {
+  display: grid;
+  grid-template-columns: repeat(3, var(--face-btn));
+  grid-template-rows: repeat(3, var(--face-btn));
+  gap: 6px;
+  place-items: center;
+}
+
+.pos-top {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.pos-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.pos-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.pos-bottom {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.face-btn {
+  width: var(--face-btn);
+  height: var(--face-btn);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1f2732 0%, #10151b 100%);
+  border: 2px solid var(--border-panel);
+  color: var(--text-primary);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
+  transition: all 0.16s ease;
+}
+
+.face-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--text-highlight);
+}
+
+.face-btn:active {
+  transform: scale(0.94);
+}
+
+.face-btn.active {
+  border-color: var(--accent-cyan);
+  background: radial-gradient(circle at 35% 30%, rgba(0, 210, 255, 0.3) 0%, rgba(0, 210, 255, 0.08) 100%);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 20px rgba(0, 210, 255, 0.32);
+}
+
+.face-stop {
+  font-family: 'JetBrains Mono', 'Roboto Mono', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: radial-gradient(circle at 35% 30%, #ff4a14 0%, #a82400 100%);
+  border-color: #ff5722;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 61, 0, 0.4);
+}
+
+.face-stop:hover {
+  border-color: #ff7043;
+  color: #ffffff;
+  filter: brightness(1.12);
+  box-shadow: 0 0 24px rgba(255, 61, 0, 0.7);
+}
+
+.face-stop.estop-active {
+  background: #ffffff;
+  color: #ff3d00;
+  border-color: #ff3d00;
+}
+
+/* Row 2: Left Joystick, Center Power, Right Stick (same baseline!) */
+.left-stick-slot {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.power-dock {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.right-stick-slot {
+  grid-column: 3;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .power-btn-wrapper {
@@ -321,8 +416,8 @@ const selectPose = (pose: PoseMode) => {
 }
 
 .power-ring {
-  width: 82px;
-  height: 82px;
+  width: var(--power-ring);
+  height: var(--power-ring);
   border-radius: 50%;
   border: 4px solid var(--border-panel);
   display: flex;
@@ -335,7 +430,7 @@ const selectPose = (pose: PoseMode) => {
 
 .power-ring.power-on {
   border-color: var(--accent-green);
-  box-shadow: 0 0 20px rgba(0, 230, 118, 0.35);
+  box-shadow: 0 0 22px rgba(0, 230, 118, 0.35);
 }
 
 .power-ring.holding {
@@ -344,8 +439,8 @@ const selectPose = (pose: PoseMode) => {
 }
 
 .power-disc {
-  width: 64px;
-  height: 64px;
+  width: var(--power-disc);
+  height: var(--power-disc);
   border-radius: 50%;
   background-color: #1a202c;
   display: flex;
@@ -359,8 +454,8 @@ const selectPose = (pose: PoseMode) => {
 }
 
 .power-icon {
-  width: 30px;
-  height: 30px;
+  width: var(--power-icon);
+  height: var(--power-icon);
   color: var(--text-primary);
 }
 
@@ -368,129 +463,124 @@ const selectPose = (pose: PoseMode) => {
   color: #082556;
 }
 
-/* Right Grip: Roman Gait Modes + Action Pad */
-.right-grip {
-  justify-content: center;
-  gap: 28px;
+/* Breakpoints: Large / Ultrawide (>= 1920px) */
+@media (min-width: 1920px) {
+  .gamepad-page {
+    --face-btn: 82px;
+    --power-ring: 112px;
+    --power-disc: 88px;
+    --power-icon: 40px;
+    --grip-col: 370px;
+    --trigger-w: 250px;
+    --trigger-h: 58px;
+  }
+
+  .gamepad-wrapper {
+    max-width: 1840px;
+    max-height: 980px;
+  }
+
+  .face-btn {
+    font-size: 24px;
+  }
+
+  .face-stop {
+    font-size: 15px;
+  }
 }
 
-.gait-cluster {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
+/* Breakpoints: Medium desktop (<= 1440px) */
+@media (max-width: 1440px) {
+  .gamepad-page {
+    --face-btn: 60px;
+    --power-ring: 88px;
+    --power-disc: 70px;
+    --power-icon: 32px;
+    --grip-col: 265px;
+    --trigger-w: 180px;
+    --trigger-h: 46px;
+  }
 
-.gait-btn {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #1f2732 0%, #10151b 100%);
-  border: 2px solid var(--border-panel);
-  color: var(--text-primary);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-  transition: all 0.18s ease;
-}
-
-.gait-btn:hover {
-  border-color: var(--accent-cyan);
-  color: var(--text-highlight);
-}
-
-.gait-btn.active {
-  border-color: var(--accent-cyan);
-  background: radial-gradient(circle at 35% 30%, rgba(0, 210, 255, 0.28) 0%, rgba(0, 210, 255, 0.08) 100%);
-  color: var(--accent-cyan);
-  box-shadow: 0 0 18px rgba(0, 210, 255, 0.3);
-}
-
-.right-pad {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  max-width: 186px;
-}
-
-.pose-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-}
-
-.pad-btn {
-  height: 52px;
-  border-radius: 14px;
-  background: var(--bg-html);
-  border: 1px solid var(--border-panel);
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.pad-btn svg {
-  width: 24px;
-  height: 24px;
-}
-
-.pad-btn:hover {
-  border-color: var(--accent-cyan);
-  color: var(--text-highlight);
-}
-
-.pad-btn.active {
-  border-color: var(--accent-cyan);
-  background: rgba(0, 210, 255, 0.12);
-  color: var(--accent-cyan);
-}
-
-.estop-btn {
-  width: 100%;
-  height: 52px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ff3d00 0%, #b32a00 100%);
-  border: 1px solid #ff5722;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  cursor: pointer;
-  box-shadow: 0 0 18px rgba(255, 61, 0, 0.35);
-  transition: all 0.18s ease;
-}
-
-.estop-btn:hover {
-  filter: brightness(1.12);
-  box-shadow: 0 0 24px rgba(255, 61, 0, 0.65);
-}
-
-.estop-btn.estop-active {
-  background: #ffffff;
-  color: #ff3d00;
-  animation: pulse-opacity 0.5s infinite;
-}
-
-@media (max-width: 900px) {
   .gamepad-chassis {
-    grid-template-columns: 200px 1fr 200px;
-    padding: 20px;
+    padding: 24px 28px 20px;
+    column-gap: 18px;
+  }
+}
+
+/* Breakpoints: Laptop (<= 1180px) */
+@media (max-width: 1180px) {
+  .gamepad-page {
+    --face-btn: 52px;
+    --power-ring: 78px;
+    --power-disc: 62px;
+    --power-icon: 28px;
+    --grip-col: 220px;
+    --trigger-w: 150px;
+    --trigger-h: 42px;
+    padding: 10px 14px;
   }
 
   .triggers-row {
-    padding: 0 28px;
+    padding: 0 42px;
+  }
+
+  .gamepad-chassis {
+    border-radius: 38px 38px 54px 54px;
+    padding: 18px 20px 16px;
+    column-gap: 14px;
+    row-gap: 12px;
+  }
+
+  .face-btn {
+    font-size: 16px;
+  }
+
+  .face-stop {
+    font-size: 11px;
+  }
+}
+
+/* Breakpoints: Tablet / Narrow (<= 920px) */
+@media (max-width: 920px) {
+  .gamepad-page {
+    --face-btn: 46px;
+    --power-ring: 68px;
+    --power-disc: 54px;
+    --power-icon: 24px;
+    --grip-col: 190px;
+    --trigger-w: 124px;
+    --trigger-h: 38px;
+  }
+
+  .triggers-row {
+    padding: 0 24px;
+  }
+
+  .gamepad-chassis {
+    border-radius: 28px 28px 40px 40px;
+    padding: 14px;
+    column-gap: 10px;
+  }
+
+  .diamond-pad {
+    gap: 4px;
+  }
+}
+
+/* Short viewport height */
+@media (max-height: 720px) {
+  .gamepad-page {
+    --face-btn: 48px;
+    --power-ring: 72px;
+    --power-disc: 56px;
+    --power-icon: 26px;
+    --trigger-h: 38px;
+    padding: 8px 14px;
+  }
+
+  .gamepad-chassis {
+    padding: 14px 24px 12px;
+    row-gap: 10px;
   }
 }
 </style>

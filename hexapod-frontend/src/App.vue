@@ -13,6 +13,7 @@ const activeTab = ref<TabId>('gamepad')
 const ping = ref(12)
 const batteryVoltage = ref(7.8)
 const batteryPercent = ref(85)
+const noBattery = ref(false)
 const roll = ref(2)
 const pitch = ref(-1)
 
@@ -90,10 +91,6 @@ const addLog = (text: string, level: LogItem['level'] = 'INFO') => {
   logs.value.push({ id: Date.now() + Math.random(), time, level, text })
   if (logs.value.length > 500) logs.value.shift()
 }
-
-const clearLogs = () => {
-  logs.value = []
-}
 </script>
 
 <template>
@@ -102,6 +99,7 @@ const clearLogs = () => {
       :ping="ping"
       :battery-voltage="batteryVoltage"
       :battery-percent="batteryPercent"
+      :no-battery="noBattery"
       :roll="roll"
       :pitch="pitch"
     />
@@ -128,7 +126,6 @@ const clearLogs = () => {
           v-else-if="activeTab === 'telemetry'"
           :logs="logs"
           :legs="legs"
-          @clear="clearLogs"
         />
 
         <ManualPage v-else-if="activeTab === 'manual'" />

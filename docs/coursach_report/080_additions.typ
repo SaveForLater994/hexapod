@@ -7,7 +7,7 @@
   [
     #figure(
       caption: [Справка о проверке на заимствование],
-      image("media/plagiarism_certificate.png", width: 80%),
+      box(stroke: 1pt + black, inset: 5pt, image("media/plagiarism_certificate.png", width: 80%)),
     ) <fig_plagiarism_certificate>
   ],
 )
@@ -17,6 +17,7 @@
   type: [обязательное],
   label: <appendix-listing>,
   [
+    #show raw: set text(font: "Courier New", size: 10pt)
     ```
     static QueueHandle_t g_cmd_queue = NULL;
     static QueueHandle_t g_telemetry_queue = NULL;
@@ -203,14 +204,5 @@
   label: <appendix-wiring>,
   [
     // Вставить схему подключения компонентов макета
-  ],
-)
-
-#stp2024.appendix(
-  title: [Ведомость курсового проекта],
-  type: [обязательное],
-  label: <appendix-documents>,
-  [
-    // Вставить ведомость курсового проекта
   ],
 )

@@ -68,24 +68,25 @@ onUnmounted(() => {
           <path d="M401 318 A12 12 0 1 0 419 318" fill="none" stroke="#00e676" stroke-width="2.2" stroke-linecap="round" />
           <line x1="410" y1="312" x2="410" y2="324" stroke="#00e676" stroke-width="2.2" stroke-linecap="round" />
 
-          <!-- Right Gait Buttons (I, II, III) -->
-          <circle cx="566" cy="204" r="18" fill="#171d24" stroke="#00d2ff" stroke-width="2" />
-          <text x="566" y="209" text-anchor="middle" fill="#00d2ff" font-size="13" font-weight="700">I</text>
+          <!-- Right Diamond Face Buttons (Top I, Right II, Bottom III, Left STOP) -->
+          <circle cx="610" cy="196" r="19" fill="#171d24" stroke="#00d2ff" stroke-width="2" />
+          <text x="610" y="201" text-anchor="middle" fill="#00d2ff" font-size="13" font-weight="700">I</text>
 
-          <circle cx="610" cy="204" r="18" fill="#171d24" stroke="#222a33" stroke-width="2" />
-          <text x="610" y="209" text-anchor="middle" fill="#9099a3" font-size="13" font-weight="700">II</text>
+          <circle cx="566" cy="240" r="19" fill="#b32a00" stroke="#ff3d00" stroke-width="2" />
+          <text x="566" y="244" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700" class="mono">STOP</text>
 
-          <circle cx="654" cy="204" r="18" fill="#171d24" stroke="#222a33" stroke-width="2" />
-          <text x="654" y="209" text-anchor="middle" fill="#9099a3" font-size="13" font-weight="700">III</text>
+          <circle cx="654" cy="240" r="19" fill="#171d24" stroke="#222a33" stroke-width="2" />
+          <text x="654" y="245" text-anchor="middle" fill="#9099a3" font-size="13" font-weight="700">II</text>
 
-          <!-- Right Pose & STOP -->
-          <rect x="556" y="242" width="48" height="32" rx="8" fill="#080a0c" stroke="#222a33" stroke-width="1.5" />
-          <text x="580" y="263" text-anchor="middle" fill="#9099a3" font-size="13">▲</text>
-          <rect x="616" y="242" width="48" height="32" rx="8" fill="#080a0c" stroke="#222a33" stroke-width="1.5" />
-          <text x="640" y="263" text-anchor="middle" fill="#9099a3" font-size="13">▼</text>
+          <circle cx="610" cy="284" r="19" fill="#171d24" stroke="#222a33" stroke-width="2" />
+          <text x="610" y="289" text-anchor="middle" fill="#9099a3" font-size="13" font-weight="700">III</text>
 
-          <rect x="556" y="288" width="108" height="32" rx="8" fill="#b32a00" stroke="#ff3d00" stroke-width="1.5" />
-          <text x="610" y="309" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" class="mono">STOP</text>
+          <!-- Right Stick (Up / Down) -->
+          <circle cx="610" cy="334" r="24" fill="#080a0c" stroke="#222a33" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="610" cy="334" r="19" fill="#171d24" stroke="#222a33" stroke-width="1.5" />
+          <line x1="596" y1="334" x2="624" y2="334" stroke="#222a33" stroke-width="1.2" />
+          <text x="610" y="328" text-anchor="middle" fill="#00d2ff" font-size="9">▲</text>
+          <text x="610" y="346" text-anchor="middle" fill="#9099a3" font-size="9">▼</text>
 
           <!-- Callouts -->
           <line x1="205" y1="110" x2="205" y2="74" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
@@ -103,14 +104,12 @@ onUnmounted(() => {
           <line x1="410" y1="350" x2="410" y2="404" stroke="#00e676" stroke-width="1.2" stroke-dasharray="3 3" />
           <text x="410" y="422" text-anchor="middle" fill="#00e676" font-size="12">Питание (удержание 0.8с)</text>
 
-          <line x1="672" y1="204" x2="730" y2="204" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="736" y="208" text-anchor="start" fill="#ffffff" font-size="12">Режимы</text>
+          <line x1="673" y1="240" x2="730" y2="240" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="736" y="236" text-anchor="start" fill="#ffffff" font-size="12">I / II / III</text>
+          <text x="736" y="252" text-anchor="start" fill="#ff3d00" font-size="11">слева — STOP</text>
 
-          <line x1="664" y1="258" x2="730" y2="258" stroke="#9099a3" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="736" y="262" text-anchor="start" fill="#9099a3" font-size="12">Поза</text>
-
-          <line x1="664" y1="304" x2="730" y2="304" stroke="#ff3d00" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="736" y="308" text-anchor="start" fill="#ff3d00" font-size="12">Стоп</text>
+          <line x1="648" y1="331" x2="730" y2="331" stroke="#9099a3" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="736" y="335" text-anchor="start" fill="#9099a3" font-size="12">Поза</text>
         </svg>
 
         <!-- SLIDE 2: Gait Modes (I / II / III) -->

@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import HexapodLegMap, { type LegStatus } from './HexapodLegMap.vue'
 
-export interface LegStatus {
-  id: 'FL' | 'ML' | 'RL' | 'FR' | 'MR' | 'RR'
-  label: string
-  working: boolean
-  temp: number
-}
+export type { LegStatus }
 
 const props = defineProps<{
   legs: LegStatus[]
@@ -14,8 +10,7 @@ const props = defineProps<{
 
 const isExpanded = ref(false)
 
-const getLeg = (id: LegStatus['id']) => props.legs.find((l) => l.id === id)
-const legColor = (id: LegStatus['id']) => (getLeg(id)?.working ? '#00E676' : '#FF3D00')
+const faultyLegs = computed(() => props.legs.filter((leg) => !leg.working))
 </script>
 
 <template>
@@ -54,64 +49,15 @@ const legColor = (id: LegStatus['id']) => (getLeg(id)?.working ? '#00E676' : '#F
       />
     </div>
 
-    <!-- Expanded state: Hexapod leg map + 6 leg details -->
+    <!-- Expanded state: hexapod picture + error LED(s) only -->
     <div v-else class="drawer-content">
-      <div class="hex-map">
-        <svg viewBox="0 0 220 170" class="hex-svg">
-          <!-- Body -->
-          <polygon
-            points="85,45 135,45 150,85 135,125 85,125 70,85"
-            fill="#0d1116"
-            stroke="#222a33"
-            stroke-width="2"
-          />
-          <polygon points="110,56 103,68 117,68" fill="#00d2ff" opacity="0.7" />
+      <HexapodLegMap :legs="legs" />
 
-          <!-- FL -->
-          <line x1="85" y1="50" x2="36" y2="26" :stroke="legColor('FL')" stroke-width="3" stroke-linecap="round" />
-          <circle cx="36" cy="26" r="5" :fill="legColor('FL')" />
-          <text x="20" y="20" fill="#9099a3" font-size="10" class="mono">FL</text>
-
-          <!-- ML -->
-          <line x1="70" y1="85" x2="22" y2="85" :stroke="legColor('ML')" stroke-width="3" stroke-linecap="round" />
-          <circle cx="22" cy="85" r="5" :fill="legColor('ML')" />
-          <text x="6" y="75" fill="#9099a3" font-size="10" class="mono">ML</text>
-
-          <!-- RL -->
-          <line x1="85" y1="120" x2="36" y2="144" :stroke="legColor('RL')" stroke-width="3" stroke-linecap="round" />
-          <circle cx="36" cy="144" r="5" :fill="legColor('RL')" />
-          <text x="20" y="160" fill="#9099a3" font-size="10" class="mono">RL</text>
-
-          <!-- FR -->
-          <line x1="135" y1="50" x2="184" y2="26" :stroke="legColor('FR')" stroke-width="3" stroke-linecap="round" />
-          <circle cx="184" cy="26" r="5" :fill="legColor('FR')" />
-          <text x="188" y="20" fill="#9099a3" font-size="10" class="mono">FR</text>
-
-          <!-- MR -->
-          <line x1="150" y1="85" x2="198" y2="85" :stroke="legColor('MR')" stroke-width="3" stroke-linecap="round" />
-          <circle cx="198" cy="85" r="5" :fill="legColor('MR')" />
-          <text x="196" y="75" fill="#9099a3" font-size="10" class="mono">MR</text>
-
-          <!-- RR -->
-          <line x1="135" y1="120" x2="184" y2="144" :stroke="legColor('RR')" stroke-width="3" stroke-linecap="round" />
-          <circle cx="184" cy="144" r="5" :fill="legColor('RR')" />
-          <text x="188" y="160" fill="#9099a3" font-size="10" class="mono">RR</text>
-        </svg>
-      </div>
-
-      <div class="leg-list">
-        <div
-          v-for="leg in legs"
-          :key="leg.id"
-          class="leg-row"
-          :class="{ faulty: !leg.working }"
-        >
-          <span class="led-dot small" :class="leg.working ? 'led-ok' : 'led-err'" />
+      <div v-if="faultyLegs.length" class="error-list">
+        <div v-for="leg in faultyLegs" :key="leg.id" class="error-item">
+          <span class="led-dot small led-err" />
           <span class="mono leg-id">{{ leg.id }}</span>
           <span class="leg-name">{{ leg.label }}</span>
-          <span class="mono leg-temp" :class="leg.working ? 'text-primary' : 'text-red'">
-            {{ leg.temp }}°C
-          </span>
         </div>
       </div>
     </div>
@@ -132,7 +78,7 @@ const legColor = (id: LegStatus['id']) => (getLeg(id)?.working ? '#00E676' : '#F
 }
 
 .leg-drawer.expanded {
-  width: 310px;
+  width: 280px;
 }
 
 .drawer-toggle {
@@ -191,8 +137,8 @@ const legColor = (id: LegStatus['id']) => (getLeg(id)?.working ? '#00E676' : '#F
 }
 
 .led-dot.small {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   cursor: default;
 }
 
@@ -203,8 +149,7 @@ const legColor = (id: LegStatus['id']) => (getLeg(id)?.working ? '#00E676' : '#F
 
 .led-err {
   background-color: var(--accent-red);
-  box-shadow: 0 0 12px rgba(255, 61, 0, 0.9);
-  animation: pulse-opacity 1s ease-in-out infinite;
+  box-shadow: 0 0 10px rgba(255, 61, 0, 0.85);
 }
 
 /* Expanded details */
@@ -212,65 +157,36 @@ const legColor = (id: LegStatus['id']) => (getLeg(id)?.working ? '#00E676' : '#F
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 14px;
-  gap: 14px;
-  overflow-y: auto;
-}
-
-.hex-map {
-  background: rgba(8, 10, 12, 0.55);
-  border: 1px solid var(--border-panel);
-  border-radius: 6px;
-  padding: 10px;
-  display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px 16px;
+  gap: 24px;
 }
 
-.hex-svg {
+.error-list {
   width: 100%;
-  max-width: 220px;
-  height: auto;
-}
-
-.leg-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
-.leg-row {
+.error-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 12px;
-  background: rgba(8, 10, 12, 0.45);
-  border: 1px solid var(--border-panel);
-  border-radius: 4px;
-  font-size: 12px;
-}
-
-.leg-row.faulty {
-  border-color: rgba(255, 61, 0, 0.55);
+  padding: 10px 12px;
+  border-radius: 6px;
   background: rgba(255, 61, 0, 0.08);
+  border: 1px solid rgba(255, 61, 0, 0.45);
+  font-size: 13px;
 }
 
 .leg-id {
   font-weight: 700;
   color: var(--text-highlight);
-  width: 24px;
 }
 
 .leg-name {
-  flex: 1;
   color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.leg-temp {
-  font-size: 11px;
-  font-weight: 600;
 }
 </style>

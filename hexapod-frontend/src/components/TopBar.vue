@@ -5,6 +5,7 @@ defineProps<{
   ping: number
   batteryVoltage: number
   batteryPercent: number
+  noBattery?: boolean
   roll: number
   pitch: number
 }>()
@@ -60,7 +61,11 @@ defineProps<{
     </div>
 
     <!-- Battery on the right edge -->
-    <BatteryIndicator :voltage="batteryVoltage" :percent="batteryPercent" />
+    <BatteryIndicator
+      :voltage="batteryVoltage"
+      :percent="batteryPercent"
+      :no-battery="noBattery"
+    />
   </header>
 </template>
 
