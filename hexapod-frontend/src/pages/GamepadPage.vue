@@ -21,6 +21,9 @@ const emit = defineEmits<{
   (e: 'update:activeGait', gait: GaitMode): void
   (e: 'update:currentPose', pose: PoseMode): void
   (e: 'estop'): void
+  (e: 'joystick-move', pos: { x: number; y: number }): void
+  (e: 'right-stick-move', z: number): void
+  (e: 'yaw-change', yaw: number): void
   (e: 'log', text: string, level?: 'INFO' | 'WARN' | 'ALERT' | 'ERROR'): void
 }>()
 
@@ -44,6 +47,11 @@ const selectPose = (pose: PoseMode) => {
           type="button"
           class="trigger-btn trigger-lt"
           title="Поворот влево (LT)"
+          @mousedown="$emit('yaw-change', -1)"
+          @mouseup="$emit('yaw-change', 0)"
+          @mouseleave="$emit('yaw-change', 0)"
+          @touchstart.prevent="$emit('yaw-change', -1)"
+          @touchend.prevent="$emit('yaw-change', 0)"
           @click="$emit('log', 'Yaw Left (LT)', 'INFO')"
         >
           <svg class="trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -57,6 +65,11 @@ const selectPose = (pose: PoseMode) => {
           type="button"
           class="trigger-btn trigger-rt"
           title="Поворот вправо (RT)"
+          @mousedown="$emit('yaw-change', 1)"
+          @mouseup="$emit('yaw-change', 0)"
+          @mouseleave="$emit('yaw-change', 0)"
+          @touchstart.prevent="$emit('yaw-change', 1)"
+          @touchend.prevent="$emit('yaw-change', 0)"
           @click="$emit('log', 'Yaw Right (RT)', 'INFO')"
         >
           <span class="mono trigger-label">RT</span>
@@ -121,7 +134,7 @@ const selectPose = (pose: PoseMode) => {
 
         <!-- Row 2, Col 1: Left Joystick (aligned horizontally with Right Stick) -->
         <div class="left-stick-slot">
-          <Joystick />
+          <Joystick @move="(pos) => $emit('joystick-move', pos)" />
         </div>
 
         <!-- Row 2, Col 2: Bottom-Center Power Button -->
@@ -160,7 +173,11 @@ const selectPose = (pose: PoseMode) => {
 
         <!-- Row 2, Col 3: Right Stick (aligned horizontally with Left Joystick) -->
         <div class="right-stick-slot">
-          <RightStick :current-pose="currentPose" @select="selectPose" />
+          <RightStick
+            :current-pose="currentPose"
+            @select="selectPose"
+            @move="(z) => $emit('right-stick-move', z)"
+          />
         </div>
       </div>
     </div>
@@ -206,7 +223,7 @@ const selectPose = (pose: PoseMode) => {
 .trigger-btn {
   width: var(--trigger-w);
   height: var(--trigger-h);
-  background: linear-gradient(180deg, #1d2530 0%, #12171e 100%);
+  background: #161c24;
   border: 1px solid var(--border-panel);
   border-bottom: none;
   color: var(--text-primary);
@@ -229,12 +246,13 @@ const selectPose = (pose: PoseMode) => {
 .trigger-btn:hover {
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
-  box-shadow: 0 -4px 16px rgba(0, 210, 255, 0.16);
 }
 
 .trigger-btn:active {
   transform: translateY(2px);
-  background: rgba(0, 210, 255, 0.14);
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  color: #090c10;
 }
 
 .trigger-icon {
@@ -252,7 +270,7 @@ const selectPose = (pose: PoseMode) => {
 .gamepad-chassis {
   flex: 1;
   min-height: 0;
-  background: linear-gradient(180deg, #141a21 0%, #0d1116 100%);
+  background: #11161c;
   border: 1px solid var(--border-panel);
   border-radius: 54px 54px 76px 76px;
   box-shadow:
@@ -324,7 +342,7 @@ const selectPose = (pose: PoseMode) => {
   width: var(--face-btn);
   height: var(--face-btn);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #1f2732 0%, #10151b 100%);
+  background: #161c24;
   border: 2px solid var(--border-panel);
   color: var(--text-primary);
   font-family: Georgia, 'Times New Roman', serif;
@@ -335,7 +353,6 @@ const selectPose = (pose: PoseMode) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
   transition: all 0.16s ease;
 }
 
@@ -350,9 +367,8 @@ const selectPose = (pose: PoseMode) => {
 
 .face-btn.active {
   border-color: var(--accent-cyan);
-  background: radial-gradient(circle at 35% 30%, rgba(0, 210, 255, 0.3) 0%, rgba(0, 210, 255, 0.08) 100%);
-  color: var(--accent-cyan);
-  box-shadow: 0 0 20px rgba(0, 210, 255, 0.32);
+  background: var(--accent-cyan);
+  color: #090c10;
 }
 
 .face-stop {
@@ -360,17 +376,15 @@ const selectPose = (pose: PoseMode) => {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 1px;
-  background: radial-gradient(circle at 35% 30%, #ff4a14 0%, #a82400 100%);
+  background: #d93000;
   border-color: #ff5722;
   color: #ffffff;
-  box-shadow: 0 0 18px rgba(255, 61, 0, 0.4);
 }
 
 .face-stop:hover {
   border-color: #ff7043;
+  background: #ff3d00;
   color: #ffffff;
-  filter: brightness(1.12);
-  box-shadow: 0 0 24px rgba(255, 61, 0, 0.7);
 }
 
 .face-stop.estop-active {

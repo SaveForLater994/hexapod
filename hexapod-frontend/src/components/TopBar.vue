@@ -8,6 +8,7 @@ defineProps<{
   noBattery?: boolean
   roll: number
   pitch: number
+  groundDistance: number
 }>()
 </script>
 
@@ -58,6 +59,28 @@ defineProps<{
       <div class="horizon-mini">
         <div class="horizon-line" :style="{ transform: `rotate(${roll}deg)` }" />
       </div>
+    </div>
+
+    <div class="divider-v" />
+
+    <!-- Ground Distance -->
+    <div class="telemetry-item" :title="`Расстояние до пола: ${groundDistance} см`">
+      <svg
+        class="icon-svg text-cyan"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 4v13" />
+        <path d="M7 12l5 5 5-5" />
+        <line x1="5" y1="20" x2="19" y2="20" />
+      </svg>
+      <span class="mono value text-highlight">
+        {{ groundDistance }} см
+      </span>
     </div>
 
     <!-- Battery on the right edge -->

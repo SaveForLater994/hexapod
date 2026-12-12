@@ -25,7 +25,6 @@ const legColor = (id: LegStatus['id']) => {
       stroke="#222a33"
       stroke-width="2"
     />
-    <polygon points="110,60 103,72 117,72" fill="#00d2ff" opacity="0.75" />
 
     <!-- FL -->
     <line x1="85" y1="53" x2="36" y2="28" :stroke="legColor('FL')" stroke-width="3.2" stroke-linecap="round" />

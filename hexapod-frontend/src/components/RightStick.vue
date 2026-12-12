@@ -10,11 +10,12 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: 'select', pose: PoseMode): void
-  (e: 'move', y: number): void
+  (e: 'move', z: number): void
 }>()
 
 const stickZone = ref<HTMLDivElement | null>(null)
-const stickY = ref(0)
+const frontEl = ref<HTMLElement | null>(null)
+const stickZ = ref(0)
 let manager: any = null
 let initTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -26,17 +27,20 @@ onMounted(() => {
         mode: 'static',
         position: { left: '50%', top: '50%' },
         color: '#00D2FF',
-        size: 140,
+        size: 160,
+        restOpacity: 1,
         lockY: true
       })
-      manager.on('move', (_evt: any, data: any) => {
+      frontEl.value = stickZone.value.querySelector('.front')
+      manager.on('move', (evt: any, legacyData?: any) => {
+        const data = evt?.data ?? legacyData
         if (data && data.vector) {
-          stickY.value = Math.round(data.vector.y * 100)
-          emit('move', stickY.value)
+          stickZ.value = Math.round(data.vector.y * 100)
+          emit('move', stickZ.value)
         }
       })
       manager.on('end', () => {
-        stickY.value = 0
+        stickZ.value = 0
         emit('move', 0)
       })
     }
@@ -45,6 +49,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (initTimer) clearTimeout(initTimer)
+  frontEl.value = null
   if (manager) {
     manager.destroy()
     manager = null
@@ -55,41 +60,36 @@ onUnmounted(() => {
 <template>
   <div class="right-stick-section">
     <div class="stick-shell">
-      <button
-        type="button"
-        class="dir-btn dir-up"
-        :class="{ active: currentPose === 'STAND' }"
-        title="Встать"
-        @click="$emit('select', 'STAND')"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="18 15 12 9 6 15" />
-        </svg>
-      </button>
-
       <div ref="stickZone" class="nipple-zone" />
 
-      <button
-        type="button"
-        class="dir-btn dir-down"
-        :class="{ active: currentPose === 'SIT' }"
-        title="Сесть"
-        @click="$emit('select', 'SIT')"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-      </button>
+      <Teleport v-if="frontEl" :to="frontEl">
+        <div class="dir-indicator dir-up" title="Встать">
+          <svg viewBox="209 198 69 32" aria-hidden="true">
+            <path d="M 209 230 L 229 230 L 246 208 L 258 230 L 278 230 C 278 230 261.858 201.456 258 198 L 234 198 L 209 230 Z" />
+          </svg>
+        </div>
+
+        <div class="dir-indicator dir-down" title="Сесть">
+          <svg viewBox="209 198 69 32" aria-hidden="true">
+            <path d="M 209 230 L 229 230 L 246 208 L 258 230 L 278 230 C 278 230 261.858 201.456 258 198 L 234 198 L 209 230 Z" />
+          </svg>
+        </div>
+      </Teleport>
     </div>
 
     <div class="mono vector-readout">
-      Y: {{ stickY }}
+      Z: {{ stickZ }}
     </div>
   </div>
 </template>
 
 <style scoped>
 .right-stick-section {
+  --stick-size: 250px;
+  --knob-size: 200px;
+  --mark-w: 34px;
+  --mark-h: 16px;
+  --mark-inset: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -99,8 +99,8 @@ onUnmounted(() => {
 
 .stick-shell {
   position: relative;
-  width: 160px;
-  height: 160px;
+  width: var(--stick-size);
+  height: var(--stick-size);
   margin: 10px 0;
   display: flex;
   align-items: center;
@@ -108,59 +108,115 @@ onUnmounted(() => {
 }
 
 .nipple-zone {
-  width: 160px;
-  height: 160px;
+  width: var(--stick-size);
+  height: var(--stick-size);
   position: relative;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px dashed var(--border-panel);
+  background: var(--border-panel);
+  border: 2px solid black;
   border-radius: 50%;
 }
 
-.dir-btn {
+.nipple-zone :deep(.nipple) {
+  opacity: 1 !important;
+  z-index: 6 !important;
+}
+
+.nipple-zone :deep(.back) {
+  background: transparent !important;
+  opacity: 1 !important;
+}
+
+.nipple-zone :deep(.front) {
+  width: var(--knob-size) !important;
+  height: var(--knob-size) !important;
+  margin-left: calc(var(--knob-size) / -2) !important;
+  margin-top: calc(var(--knob-size) / -2) !important;
+  opacity: 1 !important;
+  background: var(--border-panel) !important;
+  border: 1px solid #000000;
+}
+
+.dir-indicator {
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
-  width: 44px;
-  height: 24px;
-  border-radius: 999px;
-  background: rgba(17, 21, 26, 0.92);
-  border: 1px solid var(--border-panel);
-  color: var(--text-primary);
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  pointer-events: none;
+  color: #000000;
 }
 
-.dir-btn svg {
-  width: 16px;
-  height: 16px;
+.dir-indicator svg {
+  width: var(--mark-w);
+  height: var(--mark-h);
+  fill: currentColor;
+  display: block;
 }
 
 .dir-up {
-  top: -12px;
+  top: var(--mark-inset);
+  transform: translateX(-50%);
 }
 
 .dir-down {
-  bottom: -12px;
-}
-
-.dir-btn:hover {
-  border-color: var(--accent-cyan);
-  color: var(--text-highlight);
-}
-
-.dir-btn.active {
-  border-color: var(--accent-cyan);
-  background: rgba(0, 210, 255, 0.18);
-  color: var(--accent-cyan);
+  bottom: var(--mark-inset);
+  transform: translateX(-50%) rotate(180deg);
 }
 
 .vector-readout {
   font-size: 11px;
   color: var(--text-highlight);
   margin-top: 4px;
+}
+
+@media (min-width: 1920px) {
+  .right-stick-section {
+    --stick-size: 290px;
+    --knob-size: 232px;
+    --mark-w: 38px;
+    --mark-h: 18px;
+    --mark-inset: 12px;
+  }
+}
+
+@media (max-width: 1440px) {
+  .right-stick-section {
+    --stick-size: 220px;
+    --knob-size: 176px;
+    --mark-w: 30px;
+    --mark-h: 14px;
+    --mark-inset: 9px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .right-stick-section {
+    --stick-size: 185px;
+    --knob-size: 148px;
+    --mark-w: 26px;
+    --mark-h: 12px;
+    --mark-inset: 8px;
+  }
+}
+
+@media (max-width: 920px) {
+  .right-stick-section {
+    --stick-size: 156px;
+    --knob-size: 124px;
+    --mark-w: 22px;
+    --mark-h: 10px;
+    --mark-inset: 6px;
+  }
+}
+
+@media (max-height: 720px) {
+  .right-stick-section {
+    --stick-size: 176px;
+    --knob-size: 140px;
+    --mark-w: 24px;
+    --mark-h: 11px;
+    --mark-inset: 7px;
+  }
 }
 </style>

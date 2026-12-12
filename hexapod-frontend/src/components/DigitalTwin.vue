@@ -102,7 +102,7 @@ onUnmounted(() => {
 .twin-display {
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at center, #0e1821 0%, #070a0d 100%);
+  background: #090d12;
   border: 2px solid var(--border-panel);
   border-radius: 12px;
   box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(0, 210, 255, 0.12);

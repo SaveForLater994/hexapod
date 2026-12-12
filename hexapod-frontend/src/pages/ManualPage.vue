@@ -38,78 +38,91 @@ onUnmounted(() => {
 
       <!-- Slide Canvas -->
       <div class="slide-frame">
-        <!-- SLIDE 1: Gamepad Schematic -->
+        <!-- SLIDE 1: Gamepad Schematic (matches current flat GamepadPage layout) -->
         <svg v-if="currentSlide === 0" viewBox="0 0 820 440" class="manual-svg">
+          <defs>
+            <path
+              id="manual-stick-mark"
+              d="M -9 4 L -3.5 4 L 1 -3 L 4.5 4 L 10 4 C 10 4 5.5 -5 4.5 -6 L -2.5 -6 L -9 4 Z"
+            />
+          </defs>
+
           <!-- Title -->
-          <text x="410" y="34" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" letter-spacing="2">
+          <text x="410" y="30" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" letter-spacing="2">
             СХЕМА УПРАВЛЕНИЯ
           </text>
 
-          <!-- LT / RT -->
-          <path d="M165 110 L255 110 L255 134 L155 134 Q155 110 165 110 Z" fill="#171d24" stroke="#00d2ff" stroke-width="1.8" />
-          <text x="205" y="126" text-anchor="middle" fill="#00d2ff" font-size="12" font-weight="700" class="mono">LT</text>
+          <!-- LT / RT (flat shoulder triggers) -->
+          <path d="M165 104 L265 104 L265 128 L155 128 Q155 104 165 104 Z" fill="#161c24" stroke="#222a33" stroke-width="1.8" />
+          <text x="210" y="121" text-anchor="middle" fill="#9099a3" font-size="12" font-weight="700" class="mono">LT</text>
 
-          <path d="M565 110 L655 110 Q665 110 665 134 L565 134 Z" fill="#171d24" stroke="#00d2ff" stroke-width="1.8" />
-          <text x="615" y="126" text-anchor="middle" fill="#00d2ff" font-size="12" font-weight="700" class="mono">RT</text>
+          <path d="M555 104 L655 104 Q665 104 665 128 L555 128 Z" fill="#161c24" stroke="#222a33" stroke-width="1.8" />
+          <text x="610" y="121" text-anchor="middle" fill="#9099a3" font-size="12" font-weight="700" class="mono">RT</text>
 
-          <!-- Chassis -->
-          <rect x="120" y="134" width="580" height="236" rx="38" fill="#11151a" stroke="#222a33" stroke-width="2.5" />
+          <!-- Flat Gamepad Chassis -->
+          <rect x="120" y="128" width="580" height="252" rx="40" fill="#11161c" stroke="#222a33" stroke-width="2" />
 
-          <!-- Left Joystick -->
-          <circle cx="215" cy="252" r="54" fill="#080a0c" stroke="#222a33" stroke-width="2" stroke-dasharray="5 4" />
-          <circle cx="215" cy="252" r="24" fill="rgba(0,210,255,0.2)" stroke="#00d2ff" stroke-width="2" />
+          <!-- Row 1, Col 2: Center Display -->
+          <rect x="305" y="150" width="210" height="118" rx="12" fill="#090d12" stroke="#222a33" stroke-width="1.8" />
+          <polygon points="410,174 446,192 446,226 410,244 374,226 374,192" fill="none" stroke="#00d2ff" stroke-width="1.6" />
 
-          <!-- Center Display -->
-          <rect x="305" y="162" width="210" height="122" rx="10" fill="#080a0c" stroke="#00d2ff" stroke-width="1.5" />
-          <polygon points="410,188 450,208 450,248 410,266 370,248 370,208" fill="none" stroke="#00d2ff" stroke-width="1.5" />
+          <!-- Row 1, Col 3: Right Diamond Face Buttons (flat: active I cyan, STOP red) -->
+          <circle cx="600" cy="174" r="17" fill="#00d2ff" stroke="#00d2ff" stroke-width="2" />
+          <text x="600" y="179" text-anchor="middle" fill="#090c10" font-size="13" font-weight="700">I</text>
 
-          <!-- Bottom Center Power Button -->
-          <circle cx="410" cy="326" r="24" fill="#171d24" stroke="#00e676" stroke-width="3" />
-          <path d="M401 318 A12 12 0 1 0 419 318" fill="none" stroke="#00e676" stroke-width="2.2" stroke-linecap="round" />
-          <line x1="410" y1="312" x2="410" y2="324" stroke="#00e676" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="560" cy="212" r="17" fill="#d93000" stroke="#ff5722" stroke-width="2" />
+          <text x="560" y="216" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" class="mono">STOP</text>
 
-          <!-- Right Diamond Face Buttons (Top I, Right II, Bottom III, Left STOP) -->
-          <circle cx="610" cy="196" r="19" fill="#171d24" stroke="#00d2ff" stroke-width="2" />
-          <text x="610" y="201" text-anchor="middle" fill="#00d2ff" font-size="13" font-weight="700">I</text>
+          <circle cx="640" cy="212" r="17" fill="#161c24" stroke="#222a33" stroke-width="2" />
+          <text x="640" y="217" text-anchor="middle" fill="#9099a3" font-size="13" font-weight="700">II</text>
 
-          <circle cx="566" cy="240" r="19" fill="#b32a00" stroke="#ff3d00" stroke-width="2" />
-          <text x="566" y="244" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700" class="mono">STOP</text>
+          <circle cx="600" cy="250" r="17" fill="#161c24" stroke="#222a33" stroke-width="2" />
+          <text x="600" y="255" text-anchor="middle" fill="#9099a3" font-size="13" font-weight="700">III</text>
 
-          <circle cx="654" cy="240" r="19" fill="#171d24" stroke="#222a33" stroke-width="2" />
-          <text x="654" y="245" text-anchor="middle" fill="#9099a3" font-size="13" font-weight="700">II</text>
+          <!-- Row 2, Col 1: Left Joystick (dark panel base + knob + 4 black SVG marks) -->
+          <circle cx="220" cy="316" r="46" fill="#222a33" stroke="#000000" stroke-width="2" />
+          <circle cx="220" cy="316" r="36" fill="#222a33" stroke="#000000" stroke-width="1.2" />
+          <use href="#manual-stick-mark" x="220" y="290" fill="#000000" />
+          <use href="#manual-stick-mark" transform="translate(220 342) rotate(180)" fill="#000000" />
+          <use href="#manual-stick-mark" transform="translate(194 316) rotate(-90)" fill="#000000" />
+          <use href="#manual-stick-mark" transform="translate(246 316) rotate(90)" fill="#000000" />
 
-          <circle cx="610" cy="284" r="19" fill="#171d24" stroke="#222a33" stroke-width="2" />
-          <text x="610" y="289" text-anchor="middle" fill="#9099a3" font-size="13" font-weight="700">III</text>
+          <!-- Row 2, Col 2: Bottom Center Power Button (green ring + white disc + dark icon) -->
+          <circle cx="410" cy="322" r="25" fill="#11161c" stroke="#00e676" stroke-width="3" />
+          <circle cx="410" cy="322" r="19" fill="#ffffff" />
+          <path d="M402 315 A10 10 0 1 0 418 315" fill="none" stroke="#082556" stroke-width="2.2" stroke-linecap="round" />
+          <line x1="410" y1="310" x2="410" y2="321" stroke="#082556" stroke-width="2.2" stroke-linecap="round" />
 
-          <!-- Right Stick (Up / Down) -->
-          <circle cx="610" cy="334" r="24" fill="#080a0c" stroke="#222a33" stroke-width="1.5" stroke-dasharray="4 3" />
-          <circle cx="610" cy="334" r="19" fill="#171d24" stroke="#222a33" stroke-width="1.5" />
-          <line x1="596" y1="334" x2="624" y2="334" stroke="#222a33" stroke-width="1.2" />
-          <text x="610" y="328" text-anchor="middle" fill="#00d2ff" font-size="9">▲</text>
-          <text x="610" y="346" text-anchor="middle" fill="#9099a3" font-size="9">▼</text>
+          <!-- Row 2, Col 3: Right Stick (same level, dark panel base + knob + 2 black SVG marks) -->
+          <circle cx="600" cy="316" r="46" fill="#222a33" stroke="#000000" stroke-width="2" />
+          <circle cx="600" cy="316" r="36" fill="#222a33" stroke="#000000" stroke-width="1.2" />
+          <use href="#manual-stick-mark" x="600" y="290" fill="#000000" />
+          <use href="#manual-stick-mark" transform="translate(600 342) rotate(180)" fill="#000000" />
 
           <!-- Callouts -->
-          <line x1="205" y1="110" x2="205" y2="74" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="205" y="66" text-anchor="middle" fill="#ffffff" font-size="12">Поворот влево</text>
+          <line x1="210" y1="104" x2="210" y2="70" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="210" y="62" text-anchor="middle" fill="#ffffff" font-size="12">Поворот влево</text>
 
-          <line x1="615" y1="110" x2="615" y2="74" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="615" y="66" text-anchor="middle" fill="#ffffff" font-size="12">Поворот вправо</text>
+          <line x1="610" y1="104" x2="610" y2="70" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="610" y="62" text-anchor="middle" fill="#ffffff" font-size="12">Поворот вправо</text>
 
-          <line x1="410" y1="162" x2="410" y2="74" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="410" y="66" text-anchor="middle" fill="#ffffff" font-size="12">Цифровой двойник</text>
+          <line x1="410" y1="150" x2="410" y2="70" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="410" y="62" text-anchor="middle" fill="#ffffff" font-size="12">Цифровой двойник</text>
 
-          <line x1="161" y1="252" x2="88" y2="252" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="82" y="256" text-anchor="end" fill="#ffffff" font-size="12">Движение</text>
+          <line x1="174" y1="316" x2="92" y2="316" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="86" y="313" text-anchor="end" fill="#ffffff" font-size="12">Движение</text>
+          <text x="86" y="328" text-anchor="end" fill="#9099a3" font-size="11">X / Y</text>
 
-          <line x1="410" y1="350" x2="410" y2="404" stroke="#00e676" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line x1="410" y1="347" x2="410" y2="404" stroke="#00e676" stroke-width="1.2" stroke-dasharray="3 3" />
           <text x="410" y="422" text-anchor="middle" fill="#00e676" font-size="12">Питание (удержание 0.8с)</text>
 
-          <line x1="673" y1="240" x2="730" y2="240" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="736" y="236" text-anchor="start" fill="#ffffff" font-size="12">I / II / III</text>
-          <text x="736" y="252" text-anchor="start" fill="#ff3d00" font-size="11">слева — STOP</text>
+          <line x1="657" y1="212" x2="726" y2="212" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="732" y="208" text-anchor="start" fill="#ffffff" font-size="12">I / II / III</text>
+          <text x="732" y="224" text-anchor="start" fill="#ff5722" font-size="11">слева — STOP</text>
 
-          <line x1="648" y1="331" x2="730" y2="331" stroke="#9099a3" stroke-width="1.2" stroke-dasharray="3 3" />
-          <text x="736" y="335" text-anchor="start" fill="#9099a3" font-size="12">Поза</text>
+          <line x1="646" y1="316" x2="726" y2="316" stroke="#00d2ff" stroke-width="1.2" stroke-dasharray="3 3" />
+          <text x="732" y="313" text-anchor="start" fill="#ffffff" font-size="12">Высота / Поза</text>
+          <text x="732" y="328" text-anchor="start" fill="#9099a3" font-size="11">Вверх / Вниз</text>
         </svg>
 
         <!-- SLIDE 2: Gait Modes (I / II / III) -->
@@ -120,9 +133,9 @@ onUnmounted(() => {
 
           <!-- Mode I: Tripod -->
           <g transform="translate(65, 86)">
-            <rect width="210" height="296" rx="14" fill="#0d1116" stroke="#222a33" stroke-width="1.8" />
-            <circle cx="105" cy="44" r="22" fill="rgba(0,210,255,0.14)" stroke="#00d2ff" stroke-width="2" />
-            <text x="105" y="51" text-anchor="middle" fill="#00d2ff" font-size="18" font-weight="700">I</text>
+            <rect width="210" height="296" rx="14" fill="#11161c" stroke="#222a33" stroke-width="1.8" />
+            <circle cx="105" cy="44" r="22" fill="#00d2ff" stroke="#00d2ff" stroke-width="2" />
+            <text x="105" y="51" text-anchor="middle" fill="#090c10" font-size="18" font-weight="700">I</text>
             <text x="105" y="92" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">TRIPOD</text>
             <!-- Hexapod -->
             <polygon points="85,130 125,130 137,165 125,200 85,200 73,165" fill="#11151a" stroke="#222a33" stroke-width="2" />
@@ -137,8 +150,8 @@ onUnmounted(() => {
 
           <!-- Mode II: Wave -->
           <g transform="translate(305, 86)">
-            <rect width="210" height="296" rx="14" fill="#0d1116" stroke="#222a33" stroke-width="1.8" />
-            <circle cx="105" cy="44" r="22" fill="rgba(0,210,255,0.14)" stroke="#00d2ff" stroke-width="2" />
+            <rect width="210" height="296" rx="14" fill="#11161c" stroke="#222a33" stroke-width="1.8" />
+            <circle cx="105" cy="44" r="22" fill="#161c24" stroke="#00d2ff" stroke-width="2" />
             <text x="105" y="51" text-anchor="middle" fill="#00d2ff" font-size="18" font-weight="700">II</text>
             <text x="105" y="92" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">WAVE</text>
             <polygon points="85,130 125,130 137,165 125,200 85,200 73,165" fill="#11151a" stroke="#222a33" stroke-width="2" />
@@ -153,8 +166,8 @@ onUnmounted(() => {
 
           <!-- Mode III: Ripple -->
           <g transform="translate(545, 86)">
-            <rect width="210" height="296" rx="14" fill="#0d1116" stroke="#222a33" stroke-width="1.8" />
-            <circle cx="105" cy="44" r="22" fill="rgba(0,210,255,0.14)" stroke="#00d2ff" stroke-width="2" />
+            <rect width="210" height="296" rx="14" fill="#11161c" stroke="#222a33" stroke-width="1.8" />
+            <circle cx="105" cy="44" r="22" fill="#161c24" stroke="#00d2ff" stroke-width="2" />
             <text x="105" y="51" text-anchor="middle" fill="#00d2ff" font-size="18" font-weight="700">III</text>
             <text x="105" y="92" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">RIPPLE</text>
             <polygon points="85,130 125,130 137,165 125,200 85,200 73,165" fill="#11151a" stroke="#222a33" stroke-width="2" />
@@ -205,7 +218,7 @@ onUnmounted(() => {
             <rect x="52" y="176" width="24" height="14" rx="3" fill="#ff3d00" />
             <text x="92" y="188" fill="#ffffff" font-size="13" class="mono">&lt; 6.6V · Критично</text>
 
-            <rect x="52" y="218" width="196" height="34" rx="8" fill="#b32a00" stroke="#ff3d00" />
+            <rect x="52" y="218" width="196" height="34" rx="8" fill="#d93000" stroke="#ff5722" />
             <text x="150" y="240" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" class="mono">
               STOP — отключение PWM
             </text>

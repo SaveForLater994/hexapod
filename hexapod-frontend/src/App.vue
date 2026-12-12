@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onUnmounted } from 'vue'
 import TopBar from './components/TopBar.vue'
+import OrientationGuard from './components/OrientationGuard.vue'
 import Navigation, { type TabId } from './components/Navigation.vue'
 import GamepadPage, { type GaitMode, type PoseMode } from './pages/GamepadPage.vue'
 import TelemetryConsolePage, { type LogItem } from './pages/TelemetryConsolePage.vue'
 import ManualPage from './pages/ManualPage.vue'
 import type { LegStatus } from './components/LegStatusDrawer.vue'
+import { apiClient, type GaitModeParam } from './services/api.client'
+import { wsClient } from './services/websocket.client'
 
 const activeTab = ref<TabId>('gamepad')
 
@@ -16,6 +19,7 @@ const batteryPercent = ref(85)
 const noBattery = ref(false)
 const roll = ref(2)
 const pitch = ref(-1)
+const groundDistance = ref(12)
 
 // Power hold state
 const powerOn = ref(true)
@@ -38,7 +42,12 @@ const togglePowerStart = () => {
       powerOn.value = !powerOn.value
       isHoldingPower.value = false
       holdProgress.value = 0
+      const value = powerOn.value ? 'on' : 'off'
       addLog(`Power -> ${powerOn.value ? 'ON' : 'OFF'}`, 'INFO')
+      apiClient.setPower(value).catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : String(err)
+        addLog(`API /api/power?value=${value} failed: ${message}`, 'ERROR')
+      })
     }
   }, interval)
 }
@@ -57,9 +66,60 @@ const activeGait = ref<GaitMode>('TRIPOD')
 const currentPose = ref<PoseMode>('STAND')
 const eStopTriggered = ref(false)
 
+const joystickState = ref({ x: 0, y: 0, z: 0, yaw: 0 })
+
+const sendCurrentJoystick = () => {
+  wsClient.sendJoystick({
+    x: joystickState.value.x,
+    y: joystickState.value.y,
+    z: joystickState.value.z,
+    yaw: joystickState.value.yaw
+  })
+}
+
+const handleJoystickMove = (pos: { x: number; y: number }) => {
+  joystickState.value.x = pos.x
+  joystickState.value.y = pos.y
+  sendCurrentJoystick()
+}
+
+const handleRightStickMove = (z: number) => {
+  joystickState.value.z = z
+  sendCurrentJoystick()
+}
+
+const handleYawChange = (yaw: number) => {
+  if (joystickState.value.yaw === yaw) return
+  joystickState.value.yaw = yaw
+  sendCurrentJoystick()
+}
+
+wsClient.connect({
+  onOpen: () => addLog('WebSocket connected', 'INFO'),
+  onClose: () => addLog('WebSocket disconnected', 'WARN'),
+  onError: () => addLog('WebSocket connection error', 'ERROR')
+})
+
+onUnmounted(() => {
+  wsClient.disconnect()
+})
+
+const handleGaitChange = (gait: GaitMode) => {
+  activeGait.value = gait
+  const mode = gait.toLowerCase() as GaitModeParam
+  apiClient.setMode(mode).catch((err: unknown) => {
+    const message = err instanceof Error ? err.message : String(err)
+    addLog(`API /api/mode?value=${mode} failed: ${message}`, 'ERROR')
+  })
+}
+
 const triggerEStop = () => {
   eStopTriggered.value = true
   addLog('E-STOP: PWM outputs cut off', 'ALERT')
+  apiClient.stop().catch((err: unknown) => {
+    const message = err instanceof Error ? err.message : String(err)
+    addLog(`API /api/stop failed: ${message}`, 'ERROR')
+  })
   setTimeout(() => {
     eStopTriggered.value = false
   }, 3000)
@@ -95,6 +155,8 @@ const addLog = (text: string, level: LogItem['level'] = 'INFO') => {
 
 <template>
   <div class="gcs-container">
+    <OrientationGuard />
+
     <TopBar
       :ping="ping"
       :battery-voltage="batteryVoltage"
@@ -102,6 +164,7 @@ const addLog = (text: string, level: LogItem['level'] = 'INFO') => {
       :no-battery="noBattery"
       :roll="roll"
       :pitch="pitch"
+      :ground-distance="groundDistance"
     />
 
     <div class="main-body">
@@ -110,15 +173,19 @@ const addLog = (text: string, level: LogItem['level'] = 'INFO') => {
       <main class="content-area">
         <GamepadPage
           v-if="activeTab === 'gamepad'"
-          v-model:active-gait="activeGait"
+          :active-gait="activeGait"
           v-model:current-pose="currentPose"
           :power-on="powerOn"
           :is-holding-power="isHoldingPower"
           :hold-progress="holdProgress"
           :e-stop-triggered="eStopTriggered"
+          @update:active-gait="handleGaitChange"
           @power-start="togglePowerStart"
           @power-end="togglePowerEnd"
           @estop="triggerEStop"
+          @joystick-move="handleJoystickMove"
+          @right-stick-move="handleRightStickMove"
+          @yaw-change="handleYawChange"
           @log="addLog"
         />
 

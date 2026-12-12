@@ -18,27 +18,24 @@ typedef struct _robot_data_Vector {
 
 typedef struct _robot_data_LegData {
     float coxa_angle;
-    /* float coxa_voltage = 2; */
     float femur_angle;
-    /* float femur_voltage = 4; */
-    float tibia_angle; /* float tibia_voltage = 6; */
+    float tibia_angle;
+    bool is_working;
 } robot_data_LegData;
 
-/* Joystick message is used to send joystick data from the client to the server. It contains a Vector message that represents the joystick's position in 3D space. */
 typedef struct _robot_data_Joystick {
     bool has_position;
-    robot_data_Vector position;
-    float yaw;
+    robot_data_Vector position; /* X Y */
+    float yaw; /* Z */
 } robot_data_Joystick;
 
 typedef struct _robot_data_Telemetry {
     float pitch;
     float roll;
-    float battery_voltage;
-    float battery_current;
-    float battery_percentage;
+    float floor_height;
     bool is_powered;
-    uint32_t current_mode;
+    float battery_percentage;
+    uint32_t current_walk_mode;
     bool has_left_front;
     robot_data_LegData left_front;
     bool has_left_middle;
@@ -53,6 +50,11 @@ typedef struct _robot_data_Telemetry {
     robot_data_LegData right_back;
 } robot_data_Telemetry;
 
+typedef struct _robot_data_Alert {
+    pb_callback_t message;
+    uint32_t code;
+} robot_data_Alert;
+
 
 #ifdef __cplusplus
 extern "C" {
@@ -60,13 +62,15 @@ extern "C" {
 
 /* Initializer values for message structs */
 #define robot_data_Vector_init_default           {0, 0, 0}
-#define robot_data_LegData_init_default          {0, 0, 0}
+#define robot_data_LegData_init_default          {0, 0, 0, 0}
 #define robot_data_Joystick_init_default         {false, robot_data_Vector_init_default, 0}
-#define robot_data_Telemetry_init_default        {0, 0, 0, 0, 0, 0, 0, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default}
+#define robot_data_Telemetry_init_default        {0, 0, 0, 0, 0, 0, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default}
+#define robot_data_Alert_init_default            {{{NULL}, NULL}, 0}
 #define robot_data_Vector_init_zero              {0, 0, 0}
-#define robot_data_LegData_init_zero             {0, 0, 0}
+#define robot_data_LegData_init_zero             {0, 0, 0, 0}
 #define robot_data_Joystick_init_zero            {false, robot_data_Vector_init_zero, 0}
-#define robot_data_Telemetry_init_zero           {0, 0, 0, 0, 0, 0, 0, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero}
+#define robot_data_Telemetry_init_zero           {0, 0, 0, 0, 0, 0, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero}
+#define robot_data_Alert_init_zero               {{{NULL}, NULL}, 0}
 
 /* Field tags (for use in manual encoding/decoding) */
 #define robot_data_Vector_X_tag                  1
@@ -75,21 +79,23 @@ extern "C" {
 #define robot_data_LegData_coxa_angle_tag        1
 #define robot_data_LegData_femur_angle_tag       2
 #define robot_data_LegData_tibia_angle_tag       3
+#define robot_data_LegData_is_working_tag        4
 #define robot_data_Joystick_position_tag         1
 #define robot_data_Joystick_yaw_tag              2
 #define robot_data_Telemetry_pitch_tag           1
 #define robot_data_Telemetry_roll_tag            2
-#define robot_data_Telemetry_battery_voltage_tag 3
-#define robot_data_Telemetry_battery_current_tag 4
+#define robot_data_Telemetry_floor_height_tag    3
+#define robot_data_Telemetry_is_powered_tag      4
 #define robot_data_Telemetry_battery_percentage_tag 5
-#define robot_data_Telemetry_is_powered_tag      6
-#define robot_data_Telemetry_current_mode_tag    7
-#define robot_data_Telemetry_left_front_tag      8
-#define robot_data_Telemetry_left_middle_tag     9
-#define robot_data_Telemetry_left_back_tag       10
-#define robot_data_Telemetry_right_front_tag     11
-#define robot_data_Telemetry_right_middle_tag    12
-#define robot_data_Telemetry_right_back_tag      13
+#define robot_data_Telemetry_current_walk_mode_tag 6
+#define robot_data_Telemetry_left_front_tag      7
+#define robot_data_Telemetry_left_middle_tag     8
+#define robot_data_Telemetry_left_back_tag       9
+#define robot_data_Telemetry_right_front_tag     10
+#define robot_data_Telemetry_right_middle_tag    11
+#define robot_data_Telemetry_right_back_tag      12
+#define robot_data_Alert_message_tag             1
+#define robot_data_Alert_code_tag                2
 
 /* Struct field encoding specification for nanopb */
 #define robot_data_Vector_FIELDLIST(X_, a) \
@@ -102,7 +108,8 @@ X_(a, STATIC,   SINGULAR, FLOAT,    Z,                 3)
 #define robot_data_LegData_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, FLOAT,    coxa_angle,        1) \
 X(a, STATIC,   SINGULAR, FLOAT,    femur_angle,       2) \
-X(a, STATIC,   SINGULAR, FLOAT,    tibia_angle,       3)
+X(a, STATIC,   SINGULAR, FLOAT,    tibia_angle,       3) \
+X(a, STATIC,   SINGULAR, BOOL,     is_working,        4)
 #define robot_data_LegData_CALLBACK NULL
 #define robot_data_LegData_DEFAULT NULL
 
@@ -116,17 +123,16 @@ X(a, STATIC,   SINGULAR, FLOAT,    yaw,               2)
 #define robot_data_Telemetry_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, FLOAT,    pitch,             1) \
 X(a, STATIC,   SINGULAR, FLOAT,    roll,              2) \
-X(a, STATIC,   SINGULAR, FLOAT,    battery_voltage,   3) \
-X(a, STATIC,   SINGULAR, FLOAT,    battery_current,   4) \
+X(a, STATIC,   SINGULAR, FLOAT,    floor_height,      3) \
+X(a, STATIC,   SINGULAR, BOOL,     is_powered,        4) \
 X(a, STATIC,   SINGULAR, FLOAT,    battery_percentage,   5) \
-X(a, STATIC,   SINGULAR, BOOL,     is_powered,        6) \
-X(a, STATIC,   SINGULAR, UINT32,   current_mode,      7) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  left_front,        8) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  left_middle,       9) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  left_back,        10) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  right_front,      11) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  right_middle,     12) \
-X(a, STATIC,   OPTIONAL, MESSAGE,  right_back,       13)
+X(a, STATIC,   SINGULAR, UINT32,   current_walk_mode,   6) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  left_front,        7) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  left_middle,       8) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  left_back,         9) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  right_front,      10) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  right_middle,     11) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  right_back,       12)
 #define robot_data_Telemetry_CALLBACK NULL
 #define robot_data_Telemetry_DEFAULT NULL
 #define robot_data_Telemetry_left_front_MSGTYPE robot_data_LegData
@@ -136,22 +142,31 @@ X(a, STATIC,   OPTIONAL, MESSAGE,  right_back,       13)
 #define robot_data_Telemetry_right_middle_MSGTYPE robot_data_LegData
 #define robot_data_Telemetry_right_back_MSGTYPE robot_data_LegData
 
+#define robot_data_Alert_FIELDLIST(X, a) \
+X(a, CALLBACK, SINGULAR, STRING,   message,           1) \
+X(a, STATIC,   SINGULAR, UINT32,   code,              2)
+#define robot_data_Alert_CALLBACK pb_default_field_callback
+#define robot_data_Alert_DEFAULT NULL
+
 extern const pb_msgdesc_t robot_data_Vector_msg;
 extern const pb_msgdesc_t robot_data_LegData_msg;
 extern const pb_msgdesc_t robot_data_Joystick_msg;
 extern const pb_msgdesc_t robot_data_Telemetry_msg;
+extern const pb_msgdesc_t robot_data_Alert_msg;
 
 /* Defines for backwards compatibility with code written before nanopb-0.4.0 */
 #define robot_data_Vector_fields &robot_data_Vector_msg
 #define robot_data_LegData_fields &robot_data_LegData_msg
 #define robot_data_Joystick_fields &robot_data_Joystick_msg
 #define robot_data_Telemetry_fields &robot_data_Telemetry_msg
+#define robot_data_Alert_fields &robot_data_Alert_msg
 
 /* Maximum encoded size of messages (where known) */
+/* robot_data_Alert_size depends on runtime parameters */
 #define ROBOT_DATA_DATA_PB_H_MAX_SIZE            robot_data_Telemetry_size
 #define robot_data_Joystick_size                 22
-#define robot_data_LegData_size                  15
-#define robot_data_Telemetry_size                135
+#define robot_data_LegData_size                  17
+#define robot_data_Telemetry_size                142
 #define robot_data_Vector_size                   15
 
 #ifdef __cplusplus
