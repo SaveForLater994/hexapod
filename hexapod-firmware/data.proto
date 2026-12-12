@@ -1,0 +1,41 @@
+syntax = "proto3";
+package robot.data;
+
+message Vector{
+    float X = 1;
+    float Y = 2;
+    float Z = 3;
+}
+message LegData {
+    float coxa_angle = 1;
+    float femur_angle = 2;
+    float tibia_angle = 3;
+    bool is_working = 4;
+}
+
+message Joystick {
+    Vector position = 1;//X Y
+    float yaw = 2;//Z 
+    // uint32 walk_mode = 3;
+}
+
+message Telemetry {
+    float pitch = 1;
+    float roll = 2;
+    float floor_height = 3;
+    bool is_powered = 4;
+    float battery_percentage = 5;
+    uint32 current_walk_mode = 6;
+
+    LegData left_front = 7;
+    LegData left_middle = 8;
+    LegData left_back = 9;
+    LegData right_front = 10;
+    LegData right_middle = 11;
+    LegData right_back = 12;
+}
+
+message Alert {
+    string message = 1;
+    uint32 code = 2;
+}
