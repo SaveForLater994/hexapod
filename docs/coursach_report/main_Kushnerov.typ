@@ -13,16 +13,18 @@
 // Введение
 #include "020_introduction.typ"
 
-// Разделы Кушнерова А. А.
 #include "030_architectura_vichislitelnoi_systemi.typ"
+
 #include "040_platforma_programmnogo_obespechenia.typ"
-#include "050_proektirovanie_kushnerov.typ"
+#include "050_teoriticheskoye_obosnovaniye.typ"
+#include "052_proektirovanie_kushnerov.typ"
 #include "060_architectura_kushnerov.typ"
 
+#pagebreak()
 // Заключение
 #include "070_conclusion.typ"
 
 // Список источников
-#bibliography("bibliography.bib")
+#bibliography(("bibliography.bib", "bibliography_walking.bib"))
 
-
+#include "080_additions.typ"

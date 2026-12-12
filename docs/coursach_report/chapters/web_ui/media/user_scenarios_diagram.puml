@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 60
+
+actor "Оператор" as Operator
+
+rectangle "Веб-приложение (GCS)" {
+    usecase "Навигация и переключение\nмежду страницами" as UC_Nav
+    usecase "Просмотр встроенного\nруководства пользователя" as UC_Docs
+    usecase "Программное включение\nи отключение робота" as UC_Power
+    usecase "Управление перемещением" as UC_Move
+    usecase "Контроль телеметрии\nв реальном времени" as UC_Telemetry
+}
+
+Operator --> UC_Nav
+Operator --> UC_Docs
+Operator --> UC_Power
+Operator --> UC_Move
+Operator --> UC_Telemetry
+
+@enduml

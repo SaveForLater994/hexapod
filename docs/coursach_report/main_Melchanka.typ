@@ -16,8 +16,7 @@
 
 #include "030_architectura_vichislitelnoi_systemi.typ"
 #include "040_platforma_programmnogo_obespechenia.typ"
-// До этого пункта все шикарно, полностью готово к процентовке
-#include "050_teoriticheskoye_obosnovaniye.typ"//это я не хочу сделать
+#include "050_teoriticheskoye_obosnovaniye.typ"
 
 
 #include "051_proektirovanie_melchanka.typ"
@@ -27,7 +26,10 @@
 // Заключение
 #include "070_conclusion.typ"
 
-// Список источников
-#bibliography("bibliography.bib")
+#pagebreak()
 
 
+
+#bibliography(("bibliography.bib", "bibliography_web_ui.bib"))
+
+#include "080_additions.typ"
