@@ -18,16 +18,58 @@
   --accent-amber: #ffb300;
   --accent-red: #ff3d00;
   --accent-orange: #ff5722;
+
+  --font-size-base: 14px;
+  --topbar-height: 58px;
+  --topbar-padding-x: 20px;
+  --topbar-gap: 20px;
+  --topbar-icon: 24px;
+  --topbar-font: 13px;
+  --nav-width: 64px;
+  --nav-btn-height: 52px;
+  --nav-icon: 24px;
+  --content-padding: 16px;
+}
+
+@media (max-width: 800px), (max-height: 500px) {
+  :root {
+    --font-size-base: 12px;
+    --topbar-height: 44px;
+    --topbar-padding-x: 12px;
+    --topbar-gap: 12px;
+    --topbar-icon: 18px;
+    --topbar-font: 11px;
+    --nav-width: 48px;
+    --nav-btn-height: 42px;
+    --nav-icon: 20px;
+    --content-padding: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --font-size-base: 11px;
+    --topbar-height: 36px;
+    --topbar-padding-x: 8px;
+    --topbar-gap: 8px;
+    --topbar-icon: 15px;
+    --topbar-font: 10px;
+    --nav-width: 40px;
+    --nav-btn-height: 36px;
+    --nav-icon: 17px;
+    --content-padding: 6px;
+  }
 }
 
 html,
 body {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   background-color: var(--bg-html);
   color: var(--text-primary);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  font-size: 14px;
+  font-size: var(--font-size-base);
   line-height: 1.5;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
@@ -37,6 +79,7 @@ body {
 #app {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
 }

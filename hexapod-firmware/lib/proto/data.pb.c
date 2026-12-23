@@ -21,4 +21,7 @@ PB_BIND(robot_data_Telemetry, robot_data_Telemetry, AUTO)
 PB_BIND(robot_data_Alert, robot_data_Alert, AUTO)
 
 
+PB_BIND(robot_data_ServerMessage, robot_data_ServerMessage, AUTO)
+
+
 

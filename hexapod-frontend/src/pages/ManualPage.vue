@@ -12,6 +12,8 @@ const nextSlide = () => {
   currentSlide.value = (currentSlide.value + 1) % totalSlides
 }
 
+defineExpose({ prevSlide, nextSlide })
+
 const onKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'ArrowLeft') prevSlide()
   if (e.key === 'ArrowRight') nextSlide()

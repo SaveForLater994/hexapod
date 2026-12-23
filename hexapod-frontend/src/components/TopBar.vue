@@ -2,23 +2,21 @@
 import BatteryIndicator from './BatteryIndicator.vue'
 
 defineProps<{
-  ping: number
+  ping: number | null
   batteryVoltage: number
   batteryPercent: number
   noBattery?: boolean
-  roll: number
-  pitch: number
-  groundDistance: number
+  groundDistance: number | null
 }>()
 </script>
 
 <template>
   <header class="top-bar">
     <!-- WiFi Ping -->
-    <div class="telemetry-item" :title="`${ping}ms`">
+    <div class="telemetry-item" :title="ping !== null ? `${ping}ms` : 'Нет соединения'">
       <svg
         class="icon-svg"
-        :class="ping < 50 ? 'text-green' : ping < 150 ? 'text-amber' : 'text-red'"
+        :class="ping === null ? 'text-red' : ping < 50 ? 'text-green' : ping < 150 ? 'text-amber' : 'text-red'"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -31,42 +29,24 @@ defineProps<{
         <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
         <circle cx="12" cy="20" r="1" fill="currentColor" stroke="none" />
       </svg>
-      <span class="mono value" :class="ping < 50 ? 'text-green' : ping < 150 ? 'text-amber' : 'text-red'">
-        {{ ping }}ms
-      </span>
-    </div>
-
-    <div class="divider-v" />
-
-    <!-- Orientation -->
-    <div class="telemetry-item" :title="`${roll}° / ${pitch}°`">
-      <svg
-        class="icon-svg text-cyan"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+      <span
+        class="mono value"
+        :class="ping === null ? 'text-red' : ping < 50 ? 'text-green' : ping < 150 ? 'text-amber' : 'text-red'"
       >
-        <circle cx="12" cy="12" r="9" />
-        <line x1="12" y1="3" x2="12" y2="21" />
-        <line x1="3" y1="12" x2="21" y2="12" />
-      </svg>
-      <span class="mono value text-highlight">
-        {{ roll >= 0 ? `+${roll}` : roll }}° / {{ pitch >= 0 ? `+${pitch}` : pitch }}°
+        {{ ping !== null ? `${ping}ms` : '-- ms' }}
       </span>
-      <div class="horizon-mini">
-        <div class="horizon-line" :style="{ transform: `rotate(${roll}deg)` }" />
-      </div>
     </div>
 
     <div class="divider-v" />
 
     <!-- Ground Distance -->
-    <div class="telemetry-item" :title="`Расстояние до пола: ${groundDistance} см`">
+    <div
+      class="telemetry-item"
+      :title="groundDistance !== null ? `Расстояние до пола: ${groundDistance} см` : 'Датчики отключены'"
+    >
       <svg
-        class="icon-svg text-cyan"
+        class="icon-svg"
+        :class="groundDistance === null ? 'text-red' : 'text-cyan'"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -78,8 +58,11 @@ defineProps<{
         <path d="M7 12l5 5 5-5" />
         <line x1="5" y1="20" x2="19" y2="20" />
       </svg>
-      <span class="mono value text-highlight">
-        {{ groundDistance }} см
+      <span
+        class="mono value"
+        :class="groundDistance === null ? 'text-red' : 'text-highlight'"
+      >
+        {{ groundDistance !== null ? `${groundDistance} см` : '-- см' }}
       </span>
     </div>
 
@@ -94,31 +77,31 @@ defineProps<{
 
 <style scoped>
 .top-bar {
-  height: 58px;
+  height: var(--topbar-height);
   background-color: var(--bg-panel);
   border-bottom: 1px solid var(--border-panel);
   display: flex;
   align-items: center;
-  padding: 0 20px;
-  gap: 20px;
+  padding: 0 var(--topbar-padding-x);
+  gap: var(--topbar-gap);
   flex-shrink: 0;
 }
 
 .telemetry-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .icon-svg {
-  width: 24px;
-  height: 24px;
+  width: var(--topbar-icon);
+  height: var(--topbar-icon);
   flex-shrink: 0;
   display: block;
 }
 
 .value {
-  font-size: 13px;
+  font-size: var(--topbar-font);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -129,22 +112,23 @@ defineProps<{
   background-color: var(--border-panel);
 }
 
-.horizon-mini {
-  width: 30px;
-  height: 18px;
-  border: 1px solid var(--border-panel);
-  border-radius: 3px;
-  position: relative;
-  overflow: hidden;
-  background: rgba(0, 0, 0, 0.35);
+@media (max-width: 800px), (max-height: 500px) {
+  .telemetry-item {
+    gap: 6px;
+  }
+
+  .divider-v {
+    height: 20px;
+  }
 }
 
-.horizon-line {
-  width: 100%;
-  height: 2px;
-  background-color: var(--accent-cyan);
-  position: absolute;
-  top: 7px;
-  transition: transform 0.15s ease;
+@media (max-width: 600px) {
+  .telemetry-item {
+    gap: 4px;
+  }
+
+  .divider-v {
+    height: 16px;
+  }
 }
 </style>

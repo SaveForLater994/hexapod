@@ -11,6 +11,7 @@
 #define MAX_URI_HANDLERS 8
 #define SERVER_TASK_PRIORITY 5
 
-void start_server(QueueHandle_t command_queue, QueueHandle_t telemetry_queue, QueueHandle_t joystick_command_queue);
+void start_server(QueueHandle_t command_queue, QueueHandle_t telemetry_queue, QueueHandle_t joystick_command_queue, QueueHandle_t alert_queue);
 
 void server_trigger_telemetry_send(void);
+void server_trigger_alert_send(void);

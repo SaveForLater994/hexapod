@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import nipplejs from 'nipplejs'
+
+const props = defineProps<{
+  externalPos?: { x: number; y: number }
+}>()
 
 const emit = defineEmits<{
   (e: 'move', pos: { x: number; y: number }): void
@@ -9,8 +13,28 @@ const emit = defineEmits<{
 const joystickZone = ref<HTMLDivElement | null>(null)
 const frontEl = ref<HTMLElement | null>(null)
 const joystickPos = ref({ x: 0, y: 0 })
+let isPointerActive = false
 let manager: any = null
 let initTimer: ReturnType<typeof setTimeout> | null = null
+
+const applyVisualPosition = (x: number, y: number) => {
+  if (!frontEl.value || !joystickZone.value) return
+  const zoneSize = joystickZone.value.clientWidth
+  const knobSize = frontEl.value.offsetWidth
+  const maxDist = Math.max(16, (zoneSize - knobSize) / 2 + 12)
+  frontEl.value.style.left = `${(x / 100) * maxDist}px`
+  frontEl.value.style.top = `${(-y / 100) * maxDist}px`
+}
+
+watch(
+  () => props.externalPos,
+  (pos) => {
+    if (!pos || isPointerActive) return
+    joystickPos.value = { x: pos.x, y: pos.y }
+    applyVisualPosition(pos.x, pos.y)
+  },
+  { deep: true }
+)
 
 onMounted(() => {
   initTimer = setTimeout(() => {
@@ -24,6 +48,9 @@ onMounted(() => {
         restOpacity: 1
       })
       frontEl.value = joystickZone.value.querySelector('.front')
+      manager.on('start', () => {
+        isPointerActive = true
+      })
       manager.on('move', (evt: any, legacyData?: any) => {
         const data = evt?.data ?? legacyData
         if (data && data.vector) {
@@ -35,6 +62,7 @@ onMounted(() => {
         }
       })
       manager.on('end', () => {
+        isPointerActive = false
         joystickPos.value = { x: 0, y: 0 }
         emit('move', { ...joystickPos.value })
       })
@@ -220,6 +248,16 @@ onUnmounted(() => {
   }
 }
 
+@media (max-height: 720px) {
+  .joystick-section {
+    --stick-size: 176px;
+    --knob-size: 140px;
+    --mark-w: 24px;
+    --mark-h: 11px;
+    --mark-inset: 7px;
+  }
+}
+
 @media (max-width: 920px) {
   .joystick-section {
     --stick-size: 156px;
@@ -230,13 +268,41 @@ onUnmounted(() => {
   }
 }
 
-@media (max-height: 720px) {
+@media (max-width: 800px), (max-height: 500px) {
   .joystick-section {
-    --stick-size: 176px;
-    --knob-size: 140px;
-    --mark-w: 24px;
-    --mark-h: 11px;
-    --mark-inset: 7px;
+    --stick-size: 120px;
+    --knob-size: 94px;
+    --mark-w: 18px;
+    --mark-h: 8px;
+    --mark-inset: 5px;
+  }
+
+  .stick-shell {
+    margin: 4px 0;
+  }
+
+  .vector-readout {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 600px) {
+  .joystick-section {
+    --stick-size: 92px;
+    --knob-size: 70px;
+    --mark-w: 14px;
+    --mark-h: 7px;
+    --mark-inset: 4px;
+  }
+
+  .stick-shell {
+    margin: 2px 0;
+  }
+
+  .vector-readout {
+    font-size: 9px;
+    margin-top: 1px;
   }
 }
 </style>

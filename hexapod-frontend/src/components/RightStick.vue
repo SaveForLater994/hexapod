@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import nipplejs from 'nipplejs'
 
 export type PoseMode = 'STAND' | 'SIT'
 
-defineProps<{
+const props = defineProps<{
   currentPose: PoseMode
+  externalZ?: number
 }>()
 
 const emit = defineEmits<{
@@ -16,8 +17,27 @@ const emit = defineEmits<{
 const stickZone = ref<HTMLDivElement | null>(null)
 const frontEl = ref<HTMLElement | null>(null)
 const stickZ = ref(0)
+let isPointerActive = false
 let manager: any = null
 let initTimer: ReturnType<typeof setTimeout> | null = null
+
+const applyVisualZ = (z: number) => {
+  if (!frontEl.value || !stickZone.value) return
+  const zoneSize = stickZone.value.clientHeight
+  const knobSize = frontEl.value.offsetHeight
+  const maxDist = Math.max(16, (zoneSize - knobSize) / 2 + 12)
+  frontEl.value.style.left = '0px'
+  frontEl.value.style.top = `${(-z / 100) * maxDist}px`
+}
+
+watch(
+  () => props.externalZ,
+  (z) => {
+    if (z === undefined || isPointerActive) return
+    stickZ.value = z
+    applyVisualZ(z)
+  }
+)
 
 onMounted(() => {
   initTimer = setTimeout(() => {
@@ -32,6 +52,9 @@ onMounted(() => {
         lockY: true
       })
       frontEl.value = stickZone.value.querySelector('.front')
+      manager.on('start', () => {
+        isPointerActive = true
+      })
       manager.on('move', (evt: any, legacyData?: any) => {
         const data = evt?.data ?? legacyData
         if (data && data.vector) {
@@ -40,6 +63,7 @@ onMounted(() => {
         }
       })
       manager.on('end', () => {
+        isPointerActive = false
         stickZ.value = 0
         emit('move', 0)
       })
@@ -200,6 +224,16 @@ onUnmounted(() => {
   }
 }
 
+@media (max-height: 720px) {
+  .right-stick-section {
+    --stick-size: 176px;
+    --knob-size: 140px;
+    --mark-w: 24px;
+    --mark-h: 11px;
+    --mark-inset: 7px;
+  }
+}
+
 @media (max-width: 920px) {
   .right-stick-section {
     --stick-size: 156px;
@@ -210,13 +244,41 @@ onUnmounted(() => {
   }
 }
 
-@media (max-height: 720px) {
+@media (max-width: 800px), (max-height: 500px) {
   .right-stick-section {
-    --stick-size: 176px;
-    --knob-size: 140px;
-    --mark-w: 24px;
-    --mark-h: 11px;
-    --mark-inset: 7px;
+    --stick-size: 120px;
+    --knob-size: 94px;
+    --mark-w: 18px;
+    --mark-h: 8px;
+    --mark-inset: 5px;
+  }
+
+  .stick-shell {
+    margin: 4px 0;
+  }
+
+  .vector-readout {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 600px) {
+  .right-stick-section {
+    --stick-size: 92px;
+    --knob-size: 70px;
+    --mark-w: 14px;
+    --mark-h: 7px;
+    --mark-inset: 4px;
+  }
+
+  .stick-shell {
+    margin: 2px 0;
+  }
+
+  .vector-readout {
+    font-size: 9px;
+    margin-top: 1px;
   }
 }
 </style>
