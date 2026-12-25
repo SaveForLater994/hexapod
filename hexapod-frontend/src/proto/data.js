@@ -1935,6 +1935,347 @@ export const robot = $root.robot = (() => {
             return Alert;
         })();
 
+        data.ServerMessage = (function() {
+
+            /**
+             * Properties of a ServerMessage.
+             * @typedef {Object} robot.data.ServerMessage.$Properties
+             * @property {robot.data.Telemetry.$Properties|null} [telemetry] ServerMessage telemetry
+             * @property {robot.data.Alert.$Properties|null} [alert] ServerMessage alert
+             * @property {"telemetry"|"alert"} [payload] ServerMessage payload
+             * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+             */
+
+            /**
+             * Properties of a ServerMessage.
+             * @memberof robot.data
+             * @interface IServerMessage
+             * @augments robot.data.ServerMessage.$Properties
+             * @deprecated Use robot.data.ServerMessage.$Properties instead.
+             */
+
+            /**
+             * Narrowed shape of a ServerMessage.
+             * @typedef {{
+             *   telemetry?: robot.data.Telemetry.$Shape|null;
+             *   alert?: robot.data.Alert.$Shape|null;
+             *   $unknowns?: Array.<Uint8Array>;
+             * } & (
+             *   ({ payload?: undefined; telemetry?: null; alert?: null }|{ payload?: "telemetry"; telemetry: robot.data.Telemetry.$Shape; alert?: null }|{ payload?: "alert"; telemetry?: null; alert: robot.data.Alert.$Shape })
+             * )} robot.data.ServerMessage.$Shape
+             */
+
+            /**
+             * Constructs a new ServerMessage.
+             * @memberof robot.data
+             * @classdesc Represents a ServerMessage.
+             * @constructor
+             * @param {robot.data.ServerMessage.$Properties=} [properties] Properties to set
+             * @property {Array.<Uint8Array>} [$unknowns] Unknown fields preserved while decoding when enabled
+             */
+            const ServerMessage = function (properties) {
+                if (properties)
+                    for (let keys = $Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                            this[keys[i]] = properties[keys[i]];
+            };
+
+            /**
+             * ServerMessage telemetry.
+             * @member {robot.data.Telemetry.$Properties|null|undefined} telemetry
+             * @memberof robot.data.ServerMessage
+             * @instance
+             */
+            ServerMessage.prototype.telemetry = null;
+
+            /**
+             * ServerMessage alert.
+             * @member {robot.data.Alert.$Properties|null|undefined} alert
+             * @memberof robot.data.ServerMessage
+             * @instance
+             */
+            ServerMessage.prototype.alert = null;
+
+            // OneOf field names bound to virtual getters and setters
+            let $oneOfFields;
+
+            /**
+             * ServerMessage payload.
+             * @member {"telemetry"|"alert"|undefined} payload
+             * @memberof robot.data.ServerMessage
+             * @instance
+             */
+            $Object.defineProperty(ServerMessage.prototype, "payload", {
+                get: $util.oneOfGetter($oneOfFields = ["telemetry", "alert"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            /**
+             * Creates a new ServerMessage instance using the specified properties.
+             * @function create
+             * @memberof robot.data.ServerMessage
+             * @static
+             * @param {robot.data.ServerMessage.$Properties=} [properties] Properties to set
+             * @returns {robot.data.ServerMessage} ServerMessage instance
+             * @type {{
+             *   (properties: robot.data.ServerMessage.$Shape): robot.data.ServerMessage & robot.data.ServerMessage.$Shape;
+             *   (properties?: robot.data.ServerMessage.$Properties): robot.data.ServerMessage;
+             * }}
+             */
+            ServerMessage.create = function(properties) {
+                return new ServerMessage(properties);
+            };
+
+            /**
+             * Encodes the specified ServerMessage message. Does not implicitly {@link robot.data.ServerMessage.verify|verify} messages.
+             * @function encode
+             * @memberof robot.data.ServerMessage
+             * @static
+             * @param {robot.data.ServerMessage.$Properties} message ServerMessage message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            ServerMessage.encode = function (message, writer, _depth) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (_depth === $undefined)
+                    _depth = 0;
+                if (_depth > $util.recursionLimit)
+                    throw $Error("max depth exceeded");
+                if (message.telemetry != null && $Object.hasOwnProperty.call(message, "telemetry"))
+                    $root.robot.data.Telemetry.encode(message.telemetry, writer.uint32(/* id 1, wireType 2 =*/10).fork(), _depth + 1).ldelim();
+                if (message.alert != null && $Object.hasOwnProperty.call(message, "alert"))
+                    $root.robot.data.Alert.encode(message.alert, writer.uint32(/* id 2, wireType 2 =*/18).fork(), _depth + 1).ldelim();
+                if (message.$unknowns != null && $Object.hasOwnProperty.call(message, "$unknowns"))
+                    for (let i = 0; i < message.$unknowns.length; ++i)
+                        writer.raw(message.$unknowns[i]);
+                return writer;
+            };
+
+            /**
+             * Encodes the specified ServerMessage message, length delimited. Does not implicitly {@link robot.data.ServerMessage.verify|verify} messages.
+             * @function encodeDelimited
+             * @memberof robot.data.ServerMessage
+             * @static
+             * @param {robot.data.ServerMessage.$Properties} message ServerMessage message or plain object to encode
+             * @param {$protobuf.Writer} [writer] Writer to encode to
+             * @returns {$protobuf.Writer} Writer
+             */
+            ServerMessage.encodeDelimited = function(message, writer) {
+                return this.encode(message, (writer || $Writer.create()).fork()).ldelim();
+            };
+
+            /**
+             * Decodes a ServerMessage message from the specified reader or buffer.
+             * @function decode
+             * @memberof robot.data.ServerMessage
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @param {number} [length] Message length if known beforehand
+             * @returns {robot.data.ServerMessage & robot.data.ServerMessage.$Shape} ServerMessage
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            ServerMessage.decode = function (reader, length, _end, _depth, _target) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                if (_depth === $undefined)
+                    _depth = 0;
+                if (_depth > $Reader.recursionLimit)
+                    throw $Error("max depth exceeded");
+                let end, message;
+                if (length === $undefined)
+                    end = reader.len;
+                else {
+                    end = reader.pos + length;
+                    if (end > reader.len)
+                        throw $RangeError("index out of range");
+                    length = reader.len;
+                    reader.len = end;
+                }
+                message = _target || new $root.robot.data.ServerMessage();
+                while (reader.pos < end) {
+                    let start = reader.pos;
+                    let tag = reader.tag();
+                    if (tag === _end) {
+                        _end = $undefined;
+                        break;
+                    }
+                    let wireType = tag & 7;
+                    switch (tag >>>= 3) {
+                    case 1: {
+                            if (wireType !== 2)
+                                break;
+                            message.telemetry = $root.robot.data.Telemetry.decode(reader, reader.size(), $undefined, _depth + 1, message.telemetry);
+                            message.payload = "telemetry";
+                            continue;
+                        }
+                    case 2: {
+                            if (wireType !== 2)
+                                break;
+                            message.alert = $root.robot.data.Alert.decode(reader, reader.size(), $undefined, _depth + 1, message.alert);
+                            message.payload = "alert";
+                            continue;
+                        }
+                    }
+                    reader.skipType(wireType, _depth, tag);
+                    if (!reader.discardUnknown) {
+                        $util.makeProp(message, "$unknowns", false);
+                        (message.$unknowns || (message.$unknowns = [])).push(reader.raw(start, reader.pos));
+                    }
+                }
+                if (length !== $undefined) {
+                    if (reader.pos !== end)
+                        throw $RangeError("index out of range");
+                    reader.len = length;
+                }
+                if (_end !== $undefined)
+                    throw $Error("missing end group");
+                return message;
+            };
+
+            /**
+             * Decodes a ServerMessage message from the specified reader or buffer, length delimited.
+             * @function decodeDelimited
+             * @memberof robot.data.ServerMessage
+             * @static
+             * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+             * @returns {robot.data.ServerMessage & robot.data.ServerMessage.$Shape} ServerMessage
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            ServerMessage.decodeDelimited = function(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.size());
+            };
+
+            /**
+             * Verifies a ServerMessage message.
+             * @function verify
+             * @memberof robot.data.ServerMessage
+             * @static
+             * @param {Object.<string,*>} message Plain object to verify
+             * @returns {string|null} `null` if valid, otherwise the reason why it is not
+             */
+            ServerMessage.verify = function (message, _depth) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                if (_depth === $undefined)
+                    _depth = 0;
+                if (_depth > $util.recursionLimit)
+                    return "max depth exceeded";
+                let properties = {};
+                if (message.telemetry != null && $Object.hasOwnProperty.call(message, "telemetry")) {
+                    properties.payload = 1;
+                    {
+                        let error = $root.robot.data.Telemetry.verify(message.telemetry, _depth + 1);
+                        if (error)
+                            return "telemetry." + error;
+                    }
+                }
+                if (message.alert != null && $Object.hasOwnProperty.call(message, "alert")) {
+                    if (properties.payload === 1)
+                        return "payload: multiple values";
+                    properties.payload = 1;
+                    {
+                        let error = $root.robot.data.Alert.verify(message.alert, _depth + 1);
+                        if (error)
+                            return "alert." + error;
+                    }
+                }
+                return null;
+            };
+
+            /**
+             * Creates a ServerMessage message from a plain object. Also converts values to their respective internal types.
+             * @function fromObject
+             * @memberof robot.data.ServerMessage
+             * @static
+             * @param {Object.<string,*>} object Plain object
+             * @returns {robot.data.ServerMessage} ServerMessage
+             */
+            ServerMessage.fromObject = function (object, _depth) {
+                if (object instanceof $root.robot.data.ServerMessage)
+                    return object;
+                if (!$util.isObject(object))
+                    throw $TypeError(".robot.data.ServerMessage: object expected");
+                if (_depth === $undefined)
+                    _depth = 0;
+                if (_depth > $util.recursionLimit)
+                    throw $Error("max depth exceeded");
+                let message = new $root.robot.data.ServerMessage();
+                if (object.telemetry != null) {
+                    if (!$util.isObject(object.telemetry))
+                        throw $TypeError(".robot.data.ServerMessage.telemetry: object expected");
+                    message.telemetry = $root.robot.data.Telemetry.fromObject(object.telemetry, _depth + 1);
+                }
+                if (object.alert != null) {
+                    if (!$util.isObject(object.alert))
+                        throw $TypeError(".robot.data.ServerMessage.alert: object expected");
+                    message.alert = $root.robot.data.Alert.fromObject(object.alert, _depth + 1);
+                }
+                return message;
+            };
+
+            /**
+             * Creates a plain object from a ServerMessage message. Also converts values to other types if specified.
+             * @function toObject
+             * @memberof robot.data.ServerMessage
+             * @static
+             * @param {robot.data.ServerMessage} message ServerMessage
+             * @param {$protobuf.IConversionOptions} [options] Conversion options
+             * @returns {Object.<string,*>} Plain object
+             */
+            ServerMessage.toObject = function (message, options, _depth) {
+                if (!options)
+                    options = {};
+                if (_depth === $undefined)
+                    _depth = 0;
+                if (_depth > $util.recursionLimit)
+                    throw $Error("max depth exceeded");
+                let object = {};
+                if (message.telemetry != null && $Object.hasOwnProperty.call(message, "telemetry")) {
+                    object.telemetry = $root.robot.data.Telemetry.toObject(message.telemetry, options, _depth + 1);
+                    if (options.oneofs)
+                        object.payload = "telemetry";
+                }
+                if (message.alert != null && $Object.hasOwnProperty.call(message, "alert")) {
+                    object.alert = $root.robot.data.Alert.toObject(message.alert, options, _depth + 1);
+                    if (options.oneofs)
+                        object.payload = "alert";
+                }
+                return object;
+            };
+
+            /**
+             * Converts this ServerMessage to JSON.
+             * @function toJSON
+             * @memberof robot.data.ServerMessage
+             * @instance
+             * @returns {Object.<string,*>} JSON object
+             */
+            ServerMessage.prototype.toJSON = function() {
+                return ServerMessage.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            /**
+             * Gets the type url for ServerMessage
+             * @function getTypeUrl
+             * @memberof robot.data.ServerMessage
+             * @static
+             * @param {string} [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+             * @returns {string} The type url
+             */
+            ServerMessage.getTypeUrl = function(prefix) {
+                if (prefix === $undefined)
+                    prefix = "type.googleapis.com";
+                return prefix + "/robot.data.ServerMessage";
+            };
+
+            return ServerMessage;
+        })();
+
         return data;
     })();
 

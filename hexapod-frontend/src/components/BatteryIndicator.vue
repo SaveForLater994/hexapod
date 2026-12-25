@@ -91,8 +91,33 @@ const fillWidth = computed(() => {
 }
 
 .value {
-  font-size: 13px;
+  font-size: var(--topbar-font);
   font-weight: 600;
   white-space: nowrap;
+}
+
+@media (max-width: 800px), (max-height: 500px) {
+  .battery-indicator {
+    gap: 6px;
+    padding: 4px 8px;
+  }
+
+  .battery-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .battery-indicator {
+    gap: 4px;
+    padding: 3px 6px;
+    border-radius: 4px;
+  }
+
+  .battery-icon {
+    width: 16px;
+    height: 16px;
+  }
 }
 </style>

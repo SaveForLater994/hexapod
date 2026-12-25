@@ -10,6 +10,12 @@ const props = defineProps<{
 
 const isExpanded = ref(false)
 
+const toggle = () => {
+  isExpanded.value = !isExpanded.value
+}
+
+defineExpose({ toggle })
+
 const faultyLegs = computed(() => props.legs.filter((leg) => !leg.working))
 </script>
 
@@ -58,6 +64,15 @@ const faultyLegs = computed(() => props.legs.filter((leg) => !leg.working))
           <span class="led-dot small led-err" />
           <span class="mono leg-id">{{ leg.id }}</span>
           <span class="leg-name">{{ leg.label }}</span>
+        </div>
+      </div>
+
+      <div class="angles-list mono">
+        <div v-for="leg in legs" :key="leg.id" class="angle-row">
+          <span class="angle-leg-id" :class="leg.working ? 'text-green' : 'text-red'">{{ leg.id }}</span>
+          <span class="angle-vals">
+            {{ Math.round(leg.coxaAngle ?? 0) }}° / {{ Math.round(leg.femurAngle ?? 0) }}° / {{ Math.round(leg.tibiaAngle ?? 0) }}°
+          </span>
         </div>
       </div>
     </div>
@@ -188,5 +203,118 @@ const faultyLegs = computed(() => props.legs.filter((leg) => !leg.working))
 
 .leg-name {
   color: var(--text-primary);
+}
+
+.angles-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.angle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(8, 10, 12, 0.45);
+  border: 1px solid var(--border-panel);
+}
+
+.angle-leg-id {
+  font-weight: 700;
+}
+
+.angle-vals {
+  color: var(--text-highlight);
+}
+
+@media (max-width: 800px), (max-height: 500px) {
+  .leg-drawer {
+    width: 42px;
+  }
+
+  .leg-drawer.expanded {
+    width: 220px;
+  }
+
+  .drawer-toggle {
+    height: 36px;
+  }
+
+  .leds-strip {
+    gap: 14px;
+    padding: 10px 0;
+  }
+
+  .led-dot {
+    width: 13px;
+    height: 13px;
+  }
+
+  .drawer-content {
+    padding: 12px 10px;
+    gap: 12px;
+  }
+
+  .error-item {
+    padding: 6px 8px;
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .angles-list {
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .angle-row {
+    padding: 3px 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .leg-drawer {
+    width: 34px;
+  }
+
+  .leg-drawer.expanded {
+    width: 180px;
+  }
+
+  .drawer-toggle {
+    height: 30px;
+  }
+
+  .toggle-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .leds-strip {
+    gap: 10px;
+    padding: 8px 0;
+  }
+
+  .led-dot {
+    width: 11px;
+    height: 11px;
+  }
+
+  .drawer-content {
+    padding: 8px 6px;
+    gap: 8px;
+  }
+
+  .error-item {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+
+  .angles-list {
+    font-size: 9px;
+  }
 }
 </style>

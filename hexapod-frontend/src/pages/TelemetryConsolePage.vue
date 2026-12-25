@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import LegStatusDrawer, { type LegStatus } from '../components/LegStatusDrawer.vue'
 
 export interface LogItem {
@@ -12,13 +13,28 @@ defineProps<{
   logs: LogItem[]
   legs: LegStatus[]
 }>()
+
+const consoleOutputRef = ref<HTMLDivElement | null>(null)
+const drawerRef = ref<InstanceType<typeof LegStatusDrawer> | null>(null)
+
+const scrollBy = (deltaY: number) => {
+  if (consoleOutputRef.value) {
+    consoleOutputRef.value.scrollTop += deltaY
+  }
+}
+
+const toggleDrawer = () => {
+  drawerRef.value?.toggle()
+}
+
+defineExpose({ scrollBy, toggleDrawer })
 </script>
 
 <template>
   <section class="telemetry-console-page">
     <!-- Large Central Console -->
     <div class="console-panel">
-      <div class="console-output mono">
+      <div ref="consoleOutputRef" class="console-output mono">
         <div v-for="log in logs" :key="log.id" class="log-line">
           <span class="log-time">[{{ log.time }}]</span>
           <span
@@ -35,7 +51,7 @@ defineProps<{
     </div>
 
     <!-- Collapsible Right Side Drawer with 6 Leg Status LEDs -->
-    <LegStatusDrawer :legs="legs" />
+    <LegStatusDrawer ref="drawerRef" :legs="legs" />
   </section>
 </template>
 
@@ -90,5 +106,39 @@ defineProps<{
 .log-msg {
   color: var(--text-highlight);
   word-break: break-word;
+}
+
+@media (max-width: 800px), (max-height: 500px) {
+  .telemetry-console-page {
+    gap: 8px;
+  }
+
+  .console-output {
+    padding: 10px;
+    font-size: 11px;
+    line-height: 1.45;
+    gap: 4px;
+  }
+
+  .log-line {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .telemetry-console-page {
+    gap: 6px;
+  }
+
+  .console-output {
+    padding: 8px;
+    font-size: 10px;
+    line-height: 1.35;
+    gap: 3px;
+  }
+
+  .log-line {
+    gap: 4px;
+  }
 }
 </style>

@@ -39,3 +39,10 @@ message Alert {
     string message = 1;
     uint32 code = 2;
 }
+
+message ServerMessage {
+    oneof payload {
+        Telemetry telemetry = 1;
+        Alert alert = 2;
+    }
+}

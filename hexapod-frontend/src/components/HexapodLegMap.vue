@@ -4,6 +4,9 @@ export interface LegStatus {
   label: string
   working: boolean
   temp: number
+  coxaAngle?: number
+  femurAngle?: number
+  tibiaAngle?: number
 }
 
 const props = defineProps<{

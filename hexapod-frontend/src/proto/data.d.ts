@@ -699,5 +699,140 @@ export namespace robot {
             /** Shape of an Alert. */
             type $Shape = robot.data.Alert.$Properties;
         }
+
+        /**
+         * Properties of a ServerMessage.
+         * @deprecated Use robot.data.ServerMessage.$Properties instead.
+         */
+        interface IServerMessage extends robot.data.ServerMessage.$Properties {
+        }
+
+        /** Represents a ServerMessage. */
+        class ServerMessage {
+
+            /**
+             * Constructs a new ServerMessage.
+             * @param [properties] Properties to set
+             */
+            constructor(properties?: robot.data.ServerMessage.$Properties);
+
+            /** Unknown fields preserved while decoding when enabled */
+            $unknowns?: Uint8Array[];
+
+            /** ServerMessage telemetry. */
+            telemetry?: (robot.data.Telemetry.$Properties|null);
+
+            /** ServerMessage alert. */
+            alert?: (robot.data.Alert.$Properties|null);
+
+            /** ServerMessage payload. */
+            payload?: ("telemetry"|"alert");
+
+            /**
+             * Creates a new ServerMessage instance using the specified properties.
+             * @param [properties] Properties to set
+             * @returns ServerMessage instance
+             */
+            static create(properties: robot.data.ServerMessage.$Shape): robot.data.ServerMessage & robot.data.ServerMessage.$Shape;
+            static create(properties?: robot.data.ServerMessage.$Properties): robot.data.ServerMessage;
+
+            /**
+             * Encodes the specified ServerMessage message. Does not implicitly {@link robot.data.ServerMessage.verify|verify} messages.
+             * @param message ServerMessage message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            static encode(message: robot.data.ServerMessage.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Encodes the specified ServerMessage message, length delimited. Does not implicitly {@link robot.data.ServerMessage.verify|verify} messages.
+             * @param message ServerMessage message or plain object to encode
+             * @param [writer] Writer to encode to
+             * @returns Writer
+             */
+            static encodeDelimited(message: robot.data.ServerMessage.$Properties, writer?: $protobuf.Writer): $protobuf.Writer;
+
+            /**
+             * Decodes a ServerMessage message from the specified reader or buffer.
+             * @param reader Reader or buffer to decode from
+             * @param [length] Message length if known beforehand
+             * @returns {robot.data.ServerMessage & robot.data.ServerMessage.$Shape} ServerMessage
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): robot.data.ServerMessage & robot.data.ServerMessage.$Shape;
+
+            /**
+             * Decodes a ServerMessage message from the specified reader or buffer, length delimited.
+             * @param reader Reader or buffer to decode from
+             * @returns {robot.data.ServerMessage & robot.data.ServerMessage.$Shape} ServerMessage
+             * @throws {Error} If the payload is not a reader or valid buffer
+             * @throws {$protobuf.util.ProtocolError} If required fields are missing
+             */
+            static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): robot.data.ServerMessage & robot.data.ServerMessage.$Shape;
+
+            /**
+             * Verifies a ServerMessage message.
+             * @param message Plain object to verify
+             * @returns `null` if valid, otherwise the reason why it is not
+             */
+            static verify(message: { [k: string]: any }): (string|null);
+
+            /**
+             * Creates a ServerMessage message from a plain object. Also converts values to their respective internal types.
+             * @param object Plain object
+             * @returns ServerMessage
+             */
+            static fromObject(object: { [k: string]: any }): robot.data.ServerMessage;
+
+            /**
+             * Creates a plain object from a ServerMessage message. Also converts values to other types if specified.
+             * @param message ServerMessage
+             * @param [options] Conversion options
+             * @returns Plain object
+             */
+            static toObject(message: robot.data.ServerMessage, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+            /**
+             * Converts this ServerMessage to JSON.
+             * @returns JSON object
+             */
+            toJSON(): { [k: string]: any };
+
+            /**
+             * Gets the type url for ServerMessage
+             * @param [prefix] Custom type url prefix, defaults to `"type.googleapis.com"`
+             * @returns The type url
+             */
+            static getTypeUrl(prefix?: string): string;
+        }
+
+        namespace ServerMessage {
+
+            /** Properties of a ServerMessage. */
+            interface $Properties {
+
+                /** ServerMessage telemetry */
+                telemetry?: (robot.data.Telemetry.$Properties|null);
+
+                /** ServerMessage alert */
+                alert?: (robot.data.Alert.$Properties|null);
+
+                /** ServerMessage payload */
+                payload?: ("telemetry"|"alert");
+
+                /** Unknown fields preserved while decoding when enabled */
+                $unknowns?: Uint8Array[];
+            }
+
+            /** Narrowed shape of a ServerMessage. */
+            type $Shape = {
+              telemetry?: robot.data.Telemetry.$Shape|null;
+              alert?: robot.data.Alert.$Shape|null;
+              $unknowns?: Uint8Array[];
+            } & (
+              ({ payload?: undefined; telemetry?: null; alert?: null }|{ payload?: "telemetry"; telemetry: robot.data.Telemetry.$Shape; alert?: null }|{ payload?: "alert"; telemetry?: null; alert: robot.data.Alert.$Shape })
+            );
+        }
     }
 }

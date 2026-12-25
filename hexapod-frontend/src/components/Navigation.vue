@@ -64,7 +64,7 @@ defineEmits<{
 
 <style scoped>
 .nav-sidebar {
-  width: 64px;
+  width: var(--nav-width);
   background-color: var(--bg-panel);
   border-right: 1px solid var(--border-panel);
   display: flex;
@@ -77,7 +77,7 @@ defineEmits<{
 
 .nav-btn {
   width: 100%;
-  height: 52px;
+  height: var(--nav-btn-height);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,8 +101,26 @@ defineEmits<{
 }
 
 .nav-icon {
-  width: 24px;
-  height: 24px;
+  width: var(--nav-icon);
+  height: var(--nav-icon);
   flex-shrink: 0;
+}
+
+@media (max-width: 800px), (max-height: 500px) {
+  .nav-sidebar {
+    padding: 8px 0;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 600px) {
+  .nav-sidebar {
+    padding: 6px 0;
+    gap: 2px;
+  }
+
+  .nav-btn {
+    border-left-width: 2px;
+  }
 }
 </style>

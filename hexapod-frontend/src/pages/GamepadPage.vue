@@ -13,6 +13,9 @@ defineProps<{
   activeGait: GaitMode
   currentPose: PoseMode
   eStopTriggered: boolean
+  joystickPos?: { x: number; y: number }
+  rightStickZ?: number
+  yaw?: number
 }>()
 
 const emit = defineEmits<{
@@ -46,6 +49,7 @@ const selectPose = (pose: PoseMode) => {
         <button
           type="button"
           class="trigger-btn trigger-lt"
+          :class="{ pressed: yaw === -1 }"
           title="Поворот влево (LT)"
           @mousedown="$emit('yaw-change', -1)"
           @mouseup="$emit('yaw-change', 0)"
@@ -64,6 +68,7 @@ const selectPose = (pose: PoseMode) => {
         <button
           type="button"
           class="trigger-btn trigger-rt"
+          :class="{ pressed: yaw === 1 }"
           title="Поворот вправо (RT)"
           @mousedown="$emit('yaw-change', 1)"
           @mouseup="$emit('yaw-change', 0)"
@@ -134,7 +139,7 @@ const selectPose = (pose: PoseMode) => {
 
         <!-- Row 2, Col 1: Left Joystick (aligned horizontally with Right Stick) -->
         <div class="left-stick-slot">
-          <Joystick @move="(pos) => $emit('joystick-move', pos)" />
+          <Joystick :external-pos="joystickPos" @move="(pos) => $emit('joystick-move', pos)" />
         </div>
 
         <!-- Row 2, Col 2: Bottom-Center Power Button -->
@@ -175,6 +180,7 @@ const selectPose = (pose: PoseMode) => {
         <div class="right-stick-slot">
           <RightStick
             :current-pose="currentPose"
+            :external-z="rightStickZ"
             @select="selectPose"
             @move="(z) => $emit('right-stick-move', z)"
           />
@@ -191,8 +197,8 @@ const selectPose = (pose: PoseMode) => {
   --power-disc: 76px;
   --power-icon: 34px;
   --grip-col: 300px;
-  --trigger-w: 210px;
-  --trigger-h: 52px;
+  --trigger-w: 250px;
+  --trigger-h: 62px;
 
   width: 100%;
   height: 100%;
@@ -248,7 +254,8 @@ const selectPose = (pose: PoseMode) => {
   color: var(--accent-cyan);
 }
 
-.trigger-btn:active {
+.trigger-btn:active,
+.trigger-btn.pressed {
   transform: translateY(2px);
   background: var(--accent-cyan);
   border-color: var(--accent-cyan);
@@ -485,8 +492,8 @@ const selectPose = (pose: PoseMode) => {
     --power-disc: 88px;
     --power-icon: 40px;
     --grip-col: 370px;
-    --trigger-w: 250px;
-    --trigger-h: 58px;
+    --trigger-w: 290px;
+    --trigger-h: 68px;
   }
 
   .gamepad-wrapper {
@@ -511,8 +518,8 @@ const selectPose = (pose: PoseMode) => {
     --power-disc: 70px;
     --power-icon: 32px;
     --grip-col: 265px;
-    --trigger-w: 180px;
-    --trigger-h: 46px;
+    --trigger-w: 220px;
+    --trigger-h: 56px;
   }
 
   .gamepad-chassis {
@@ -529,8 +536,8 @@ const selectPose = (pose: PoseMode) => {
     --power-disc: 62px;
     --power-icon: 28px;
     --grip-col: 220px;
-    --trigger-w: 150px;
-    --trigger-h: 42px;
+    --trigger-w: 190px;
+    --trigger-h: 52px;
     padding: 10px 14px;
   }
 
@@ -554,6 +561,23 @@ const selectPose = (pose: PoseMode) => {
   }
 }
 
+/* Short viewport height */
+@media (max-height: 720px) {
+  .gamepad-page {
+    --face-btn: 48px;
+    --power-ring: 72px;
+    --power-disc: 56px;
+    --power-icon: 26px;
+    --trigger-h: 46px;
+    padding: 8px 14px;
+  }
+
+  .gamepad-chassis {
+    padding: 14px 24px 12px;
+    row-gap: 10px;
+  }
+}
+
 /* Breakpoints: Tablet / Narrow (<= 920px) */
 @media (max-width: 920px) {
   .gamepad-page {
@@ -562,8 +586,8 @@ const selectPose = (pose: PoseMode) => {
     --power-disc: 54px;
     --power-icon: 24px;
     --grip-col: 190px;
-    --trigger-w: 124px;
-    --trigger-h: 38px;
+    --trigger-w: 165px;
+    --trigger-h: 48px;
   }
 
   .triggers-row {
@@ -581,20 +605,192 @@ const selectPose = (pose: PoseMode) => {
   }
 }
 
-/* Short viewport height */
-@media (max-height: 720px) {
+/* Breakpoints: Smartphone landscape (<= 800px) */
+@media (max-width: 800px), (max-height: 500px) {
   .gamepad-page {
-    --face-btn: 48px;
-    --power-ring: 72px;
-    --power-disc: 56px;
-    --power-icon: 26px;
-    --trigger-h: 38px;
-    padding: 8px 14px;
+    --face-btn: 38px;
+    --power-ring: 56px;
+    --power-disc: 44px;
+    --power-icon: 20px;
+    --grip-col: 145px;
+    --trigger-w: 150px;
+    --trigger-h: 44px;
+    padding: 4px 8px;
+  }
+
+  .triggers-row {
+    padding: 0 16px;
+  }
+
+  .trigger-btn {
+    gap: 8px;
+  }
+
+  .trigger-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .trigger-label {
+    font-size: 14px;
+    letter-spacing: 1px;
   }
 
   .gamepad-chassis {
-    padding: 14px 24px 12px;
-    row-gap: 10px;
+    border-radius: 20px 20px 28px 28px;
+    padding: 10px;
+    column-gap: 8px;
+    row-gap: 6px;
+  }
+
+  .display-bezel {
+    padding: 6px;
+    border-radius: 12px;
+  }
+
+  .face-btn {
+    font-size: 13px;
+  }
+
+  .face-stop {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+  }
+
+  .power-ring {
+    border-width: 3px;
   }
 }
+
+/* Breakpoints: Compact smartphone (<= 600px) */
+@media (max-width: 600px) {
+  .gamepad-page {
+    --face-btn: 30px;
+    --power-ring: 46px;
+    --power-disc: 36px;
+    --power-icon: 16px;
+    --grip-col: 112px;
+    --trigger-w: 130px;
+    --trigger-h: 42px;
+    padding: 2px 4px;
+  }
+
+  .triggers-row {
+    padding: 0 10px;
+  }
+
+  .trigger-btn {
+    gap: 6px;
+  }
+
+  .trigger-lt {
+    border-radius: 14px 8px 0 0;
+  }
+
+  .trigger-rt {
+    border-radius: 8px 14px 0 0;
+  }
+
+  .trigger-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .trigger-label {
+    font-size: 13px;
+    letter-spacing: 0.8px;
+  }
+
+  .gamepad-chassis {
+    border-radius: 14px 14px 20px 20px;
+    padding: 6px;
+    column-gap: 6px;
+    row-gap: 4px;
+  }
+
+  .display-bezel {
+    padding: 4px;
+    border-radius: 8px;
+  }
+
+  .diamond-pad {
+    gap: 3px;
+  }
+
+  .face-btn {
+    font-size: 11px;
+    border-width: 1.5px;
+  }
+
+  .face-stop {
+    font-size: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .power-btn-wrapper {
+    padding: 2px;
+  }
+}
+
+/* Breakpoints: Ultra-narrow screens (~300px height in landscape or <= 480px width)
+   Hide display and diamond pad; show only sticks, power button, and larger LT/RT triggers */
+@media (max-height: 400px), (max-width: 480px) {
+  .gamepad-page {
+    --power-ring: 64px;
+    --power-disc: 50px;
+    --power-icon: 24px;
+    --trigger-w: 42%;
+    --trigger-h: 46px;
+    padding: 4px 6px;
+  }
+
+  .triggers-row {
+    padding: 0 12px;
+  }
+
+  .trigger-btn {
+    min-width: 120px;
+    gap: 8px;
+  }
+
+  .trigger-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .trigger-label {
+    font-size: 15px;
+    letter-spacing: 1.2px;
+  }
+
+  .display-bezel,
+  .diamond-zone {
+    display: none;
+  }
+
+  .gamepad-chassis {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: 1fr;
+    align-items: center;
+    padding: 8px 12px;
+    column-gap: 8px;
+    row-gap: 0;
+  }
+
+  .left-stick-slot {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .power-dock {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .right-stick-slot {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
 </style>

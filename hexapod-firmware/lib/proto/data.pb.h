@@ -55,6 +55,14 @@ typedef struct _robot_data_Alert {
     uint32_t code;
 } robot_data_Alert;
 
+typedef struct _robot_data_ServerMessage {
+    pb_size_t which_payload;
+    union {
+        robot_data_Telemetry telemetry;
+        robot_data_Alert alert;
+    } payload;
+} robot_data_ServerMessage;
+
 
 #ifdef __cplusplus
 extern "C" {
@@ -66,11 +74,13 @@ extern "C" {
 #define robot_data_Joystick_init_default         {false, robot_data_Vector_init_default, 0}
 #define robot_data_Telemetry_init_default        {0, 0, 0, 0, 0, 0, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default, false, robot_data_LegData_init_default}
 #define robot_data_Alert_init_default            {{{NULL}, NULL}, 0}
+#define robot_data_ServerMessage_init_default    {0, {robot_data_Telemetry_init_default}}
 #define robot_data_Vector_init_zero              {0, 0, 0}
 #define robot_data_LegData_init_zero             {0, 0, 0, 0}
 #define robot_data_Joystick_init_zero            {false, robot_data_Vector_init_zero, 0}
 #define robot_data_Telemetry_init_zero           {0, 0, 0, 0, 0, 0, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero, false, robot_data_LegData_init_zero}
 #define robot_data_Alert_init_zero               {{{NULL}, NULL}, 0}
+#define robot_data_ServerMessage_init_zero       {0, {robot_data_Telemetry_init_zero}}
 
 /* Field tags (for use in manual encoding/decoding) */
 #define robot_data_Vector_X_tag                  1
@@ -96,6 +106,8 @@ extern "C" {
 #define robot_data_Telemetry_right_back_tag      12
 #define robot_data_Alert_message_tag             1
 #define robot_data_Alert_code_tag                2
+#define robot_data_ServerMessage_telemetry_tag   1
+#define robot_data_ServerMessage_alert_tag       2
 
 /* Struct field encoding specification for nanopb */
 #define robot_data_Vector_FIELDLIST(X_, a) \
@@ -148,11 +160,20 @@ X(a, STATIC,   SINGULAR, UINT32,   code,              2)
 #define robot_data_Alert_CALLBACK pb_default_field_callback
 #define robot_data_Alert_DEFAULT NULL
 
+#define robot_data_ServerMessage_FIELDLIST(X, a) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (payload,telemetry,payload.telemetry),   1) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (payload,alert,payload.alert),   2)
+#define robot_data_ServerMessage_CALLBACK NULL
+#define robot_data_ServerMessage_DEFAULT NULL
+#define robot_data_ServerMessage_payload_telemetry_MSGTYPE robot_data_Telemetry
+#define robot_data_ServerMessage_payload_alert_MSGTYPE robot_data_Alert
+
 extern const pb_msgdesc_t robot_data_Vector_msg;
 extern const pb_msgdesc_t robot_data_LegData_msg;
 extern const pb_msgdesc_t robot_data_Joystick_msg;
 extern const pb_msgdesc_t robot_data_Telemetry_msg;
 extern const pb_msgdesc_t robot_data_Alert_msg;
+extern const pb_msgdesc_t robot_data_ServerMessage_msg;
 
 /* Defines for backwards compatibility with code written before nanopb-0.4.0 */
 #define robot_data_Vector_fields &robot_data_Vector_msg
@@ -160,9 +181,11 @@ extern const pb_msgdesc_t robot_data_Alert_msg;
 #define robot_data_Joystick_fields &robot_data_Joystick_msg
 #define robot_data_Telemetry_fields &robot_data_Telemetry_msg
 #define robot_data_Alert_fields &robot_data_Alert_msg
+#define robot_data_ServerMessage_fields &robot_data_ServerMessage_msg
 
 /* Maximum encoded size of messages (where known) */
 /* robot_data_Alert_size depends on runtime parameters */
+/* robot_data_ServerMessage_size depends on runtime parameters */
 #define ROBOT_DATA_DATA_PB_H_MAX_SIZE            robot_data_Telemetry_size
 #define robot_data_Joystick_size                 22
 #define robot_data_LegData_size                  17
